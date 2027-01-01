@@ -25,8 +25,11 @@ class PasswordResetTest extends TestCase
 
         $user = User::factory()->create();
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+        $response = $this->from(route('password.request'))
+            ->post(route('password.email'), ['email' => $user->email]);
 
+        $response->assertRedirect(route('password.request'))
+            ->assertInertiaFlash('success_message', __('passwords.sent'));
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
@@ -65,9 +68,21 @@ class PasswordResetTest extends TestCase
 
             $response
                 ->assertSessionHasNoErrors()
-                ->assertRedirect(route('login'));
+                ->assertRedirect(route('login'))
+                ->assertInertiaFlash('success_message', __('passwords.reset'));
 
             return true;
         });
+    }
+
+    public function test_invalid_password_reset_link_request_does_not_flash_success(): void
+    {
+        Notification::fake();
+
+        $response = $this->from(route('password.request'))
+            ->post(route('password.email'), ['email' => 'not-an-email']);
+
+        $response->assertSessionHasErrors('email')->assertInertiaFlashMissing('success_message');
+        Notification::assertNothingSent();
     }
 }

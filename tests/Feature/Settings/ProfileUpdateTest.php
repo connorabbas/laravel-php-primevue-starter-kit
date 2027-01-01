@@ -34,7 +34,8 @@ class ProfileUpdateTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/settings/profile');
+            ->assertRedirect('/settings/profile')
+            ->assertInertiaFlash('success_toast', 'Profile information has been saved.');
 
         $user->refresh();
 
@@ -73,7 +74,8 @@ class ProfileUpdateTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
+            ->assertRedirect('/')
+            ->assertInertiaFlash('success_message', 'Your account has been deleted.');
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
