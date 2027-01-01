@@ -19,22 +19,25 @@ createServer((page) =>
         page,
         render: renderToString,
         title: (title) => (title ? `${title} - ${appName}` : appName),
-        resolve: (name) => resolvePageComponent(
-            `./pages/${name}.vue`,
-            import.meta.glob<DefineComponent>('./pages/**/*.vue'),
-        ),
+        resolve: (name) =>
+            resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
         setup({ App, props, plugin }) {
             // Site light/dark mode, set from cookie for SSR
             const cookieColorMode = props.initialPage.props.colorScheme
             const colorMode = useSiteColorMode({
-                cookieColorMode,
+                cookieColorMode: cookieColorMode === 'light' || cookieColorMode === 'dark' ? cookieColorMode : 'auto',
                 emitAuto: true,
             })
 
             return createSSRApp({
-                render: () => h(AppRoot, {}, {
-                    default: () => h(App, props)
-                })
+                render: () =>
+                    h(
+                        AppRoot,
+                        {},
+                        {
+                            default: () => h(App, props),
+                        },
+                    ),
             })
                 .use(plugin)
                 .use(PrimeVue, { theme: 'none' }) // PrimeVue won't render it's styles server side, @see https://github.com/primefaces/primevue/issues/7289

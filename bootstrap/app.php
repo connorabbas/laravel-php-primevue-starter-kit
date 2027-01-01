@@ -7,7 +7,9 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\ExceptionResponse;
 use Inertia\Inertia;
+use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -16,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
+    ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['colorScheme']);
         $middleware->web(
             append: [
@@ -24,74 +26,68 @@ return Application::configure(basePath: dirname(__DIR__))
                 AddLinkHeadersForPreloadedAssets::class,
             ],
         );
-    })
-    ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        $middleware->trustProxies(
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
         );
-        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request): bool => $request->is('api', 'api/*') || $request->expectsJson(),
+        );
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
             $statusCode = $response->getStatusCode();
-            $errorStatuses = config('errors.statuses', []);
-            $clientErrorDefaults = config('errors.defaults.4xx', []);
-            $serverErrorDefaults = config('errors.defaults.5xx', []);
+            $isInertia = (bool) $request->header(Header::INERTIA);
 
-            $resolveErrorMetadata = function (int $status) use ($errorStatuses, $clientErrorDefaults, $serverErrorDefaults): array {
-                if (isset($errorStatuses[$status]) && is_array($errorStatuses[$status])) {
-                    return $errorStatuses[$status];
-                }
-
-                if ($status >= 500) {
-                    return $serverErrorDefaults;
-                }
-
-                if ($status >= 400) {
-                    return $clientErrorDefaults;
-                }
-
-                return [];
-            };
+            if ($statusCode < 400 || $request->is('api', 'api/*') || (! $isInertia && $request->expectsJson())) {
+                return $response;
+            }
 
             if ($statusCode === 419) {
-                $errorMetadata = $resolveErrorMetadata($statusCode);
-
-                return Inertia::flash('warn_message', $errorMetadata['detail'] ?? 'The page expired, please try again.')
-                    ->back();
+                return Inertia::flash(
+                    'warn_message',
+                    config('errors.statuses.419.detail', 'The page expired, please try again.'),
+                )->back(Response::HTTP_SEE_OTHER);
             }
 
-            if ($statusCode >= 400) {
-                $errorMetadata = $resolveErrorMetadata($statusCode);
-                $statusText = Response::$statusTexts[$statusCode] ?? 'Error';
-                $errorDetail = $errorMetadata['detail'] ?? 'An unexpected error occurred.';
+            if ($statusCode >= 500 && app()->hasDebugModeEnabled()) {
+                return $response;
+            }
 
-                if (
-                    $statusCode >= 500
-                    && app()->hasDebugModeEnabled()
-                ) {
-                    return $response;
-                }
+            $metadata = config("errors.statuses.{$statusCode}")
+                ?? config($statusCode >= 500 ? 'errors.defaults.5xx' : 'errors.defaults.4xx', []);
+            $title = Response::$statusTexts[$statusCode] ?? 'Error';
+            $detail = $metadata['detail'] ?? 'An unexpected error occurred.';
 
-                if ($request->inertia() && !$request->isMethod('GET')) {
-                    $errorSummary = "{$statusText} - {$statusCode}";
+            if ($isInertia && ! $request->isMethodSafe()) {
+                $payload = new ErrorToastResponseData(
+                    status: $statusCode,
+                    errorSummary: "{$title} - {$statusCode}",
+                    errorDetail: $detail,
+                    errorIcon: $metadata['icon'] ?? 'triangle-alert',
+                );
 
-                    $toastPayload = new ErrorToastResponseData(
-                        status: $statusCode,
-                        errorSummary: $errorSummary,
-                        errorDetail: $errorDetail,
-                    );
-
-                    return response()->json($toastPayload->toArray(), $statusCode);
-                }
-
-                return Inertia::render('Error', [
-                    'title' => $statusText,
-                    'detail' => $errorDetail,
+                $errorResponse = response()->json($payload->toArray(), $statusCode);
+            } else {
+                $errorResponse = app(ExceptionResponse::class, [
+                    'exception' => $exception,
+                    'request' => $request,
+                    'response' => $response,
+                ])->render('Error', [
+                    'title' => $title,
+                    'detail' => $detail,
                     'status' => $statusCode,
-                    'homepageRoute' => route(name: 'welcome', absolute: false),
-                ])
-                    ->toResponse($request)
-                    ->setStatusCode($statusCode);
+                    'homepageRoute' => route('index', absolute: false),
+                ])->withSharedData()->toResponse($request);
             }
 
-            return $response;
+            $errorResponse->headers->add(array_intersect_key(
+                $response->headers->all(),
+                array_flip(['allow', 'retry-after', 'www-authenticate']),
+            ));
+
+            return $errorResponse;
         });
     })->create();

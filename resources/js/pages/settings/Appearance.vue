@@ -4,10 +4,7 @@ import SettingsLayout from '@/layouts/UserSettingsLayout.vue'
 import SelectColorModeButton from '@/components/SelectColorModeButton.vue'
 import { route } from '@/utils/route'
 
-const breadcrumbs = [
-    { label: 'Dashboard', route: route('dashboard') },
-    { label: 'Appearance settings' },
-]
+const breadcrumbs = [{ label: 'Dashboard', route: route('dashboard') }, { label: 'Appearance settings' }]
 </script>
 
 <template>
@@ -21,12 +18,8 @@ const breadcrumbs = [
                 pt:body:class="max-w-2xl space-y-3"
                 pt:caption:class="space-y-1"
             >
-                <template #title>
-                    Appearance settings
-                </template>
-                <template #subtitle>
-                    Update your account's appearance settings
-                </template>
+                <template #title> Appearance settings </template>
+                <template #subtitle> Update your account's appearance settings </template>
                 <template #content>
                     <SelectColorModeButton id="color-mode-selector" />
                 </template>

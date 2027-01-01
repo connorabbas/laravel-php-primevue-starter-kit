@@ -18,26 +18,35 @@ import {
 } from '@lucide/vue'
 import AppHead from '@/components/AppHead.vue'
 import Container from '@/components/Container.vue'
+import FlashMessages from '@/components/FlashMessages.vue'
 import SelectColorModeButton from '@/components/SelectColorModeButton.vue'
 import { route } from '@/utils/route'
 
 const props = defineProps<{
-    laravelVersion: string,
-    phpVersion: string,
+    laravelVersion: string
+    phpVersion: string
+    canRegister: boolean
 }>()
 
 const page = usePage()
 
 const heroTagEnterClass = 'welcome-animate-enter-soft animate-duration-1200'
-const heroHeadingEnterClass = 'welcome-animate-enter-soft animate-duration-1250 [animation-delay:100ms] animate-fill-backwards'
-const heroCopyEnterClass = 'welcome-animate-enter-soft animate-duration-1250 [animation-delay:200ms] animate-fill-backwards'
-const heroActionsEnterClass = 'welcome-animate-enter-soft animate-duration-1250 [animation-delay:300ms] animate-fill-backwards'
+const heroHeadingEnterClass =
+    'welcome-animate-enter-soft animate-duration-1250 [animation-delay:100ms] animate-fill-backwards'
+const heroCopyEnterClass =
+    'welcome-animate-enter-soft animate-duration-1250 [animation-delay:200ms] animate-fill-backwards'
+const heroActionsEnterClass =
+    'welcome-animate-enter-soft animate-duration-1250 [animation-delay:300ms] animate-fill-backwards'
 
-const sectionTitleEnterClass = 'welcome-animate-enter-soft-up animate-duration-1250 [animation-delay:400ms] animate-fill-backwards'
-const sectionCopyEnterClass = 'welcome-animate-enter-soft-up animate-duration-1250 [animation-delay:500ms] animate-fill-backwards'
+const sectionTitleEnterClass =
+    'welcome-animate-enter-soft-up animate-duration-1250 [animation-delay:400ms] animate-fill-backwards'
+const sectionCopyEnterClass =
+    'welcome-animate-enter-soft-up animate-duration-1250 [animation-delay:500ms] animate-fill-backwards'
 const ctaCardEnterClass = 'animate-enter fade-in-10 slide-in-from-b-10 animate-duration-700'
-const ctaActionsEnterClass = 'animate-enter fade-in-10 zoom-in-95 animate-duration-600 [animation-delay:180ms] animate-fill-backwards'
-const ctaMetaEnterClass = 'animate-enter fade-in-10 slide-in-from-b-4 animate-duration-600 [animation-delay:320ms] animate-fill-backwards'
+const ctaActionsEnterClass =
+    'animate-enter fade-in-10 zoom-in-95 animate-duration-600 [animation-delay:180ms] animate-fill-backwards'
+const ctaMetaEnterClass =
+    'animate-enter fade-in-10 slide-in-from-b-4 animate-duration-600 [animation-delay:320ms] animate-fill-backwards'
 
 const featureCardEnterClass =
     'animate-enter fade-in-10 slide-in-from-b-6 animate-duration-700 [animation-delay:100ms] animate-fill-backwards'
@@ -45,47 +54,56 @@ const featureCardEnterClass =
 const featureCards = [
     {
         title: 'Pre-configured authentication',
-        description: 'Registration, login, password reset, email verification, two-factor auth, and profile management are ready from the start.',
+        description:
+            'Registration, login, password reset, email verification, two-factor auth, and profile management are ready from the start.',
         icon: Lock,
     },
     {
         title: 'Inertia-powered navigation',
-        description: 'Move between Laravel routes with SPA smoothness while keeping the server-driven architecture that is easy to reason about.',
+        description:
+            'Move between Laravel routes with SPA smoothness while keeping the server-driven architecture that is easy to reason about.',
         icon: Waypoints,
     },
     {
         title: 'Production-ready tooling',
-        description: 'TypeScript, ESLint, auto-imported PrimeVue components, Vite, and PHPStan level 8 support give a strong baseline from day one.',
+        description:
+            'TypeScript, Vite Plus, auto-imported PrimeVue components, and PHPStan give a strong baseline from day one.',
         icon: Rocket,
     },
     {
         title: 'Theme presets and color mode',
-        description: 'Adapt the starter to your product quickly with preset-driven theming and light, dark, and system-aware color mode support.',
+        description:
+            'Adapt the starter to your product quickly with preset-driven theming and light, dark, and system-aware color mode support.',
         icon: Palette,
     },
     {
         title: 'Messaging and error feedback',
-        description: 'Session flash messages and PrimeVue toast-based error handling are already wired in for polished, SPA-friendly user feedback.',
+        description:
+            'Session flash messages and PrimeVue toast-based error handling are already wired in for polished, SPA-friendly user feedback.',
         icon: MessageSquareText,
     },
     {
         title: 'Server-side rendering ready',
-        description: 'Ship performant first loads and a strong production baseline with SSR support included from the start.',
+        description:
+            'Ship performant first loads and a strong production baseline with SSR support included from the start.',
         icon: Server,
     },
     {
         title: 'Server-driven data workflows',
-        description: 'Paginated data and data table composables make filtering, sorting, and server-driven search query flows much faster to ship.',
+        description:
+            'Paginated data and data table composables make filtering, sorting, and server-driven search query flows much faster to ship.',
         icon: DatabaseZap,
     },
     {
         title: 'Built for scale',
-        description: 'Modern Vue 3 architecture with Composition API, proper error handling, e2e type safety between PHP and TS, and security best practices built-in.',
+        description:
+            'Modern Vue 3 architecture with Composition API, proper error handling, e2e type safety between PHP and TS, and security best practices built-in.',
         icon: ChartNoAxesCombined,
     },
     {
         title: 'Customizable to your needs',
-        description: 'PrimeVue theme presets, header & sidebar layouts, and Laravel-first structure make it easy to evolve the starter into your own product.',
+        description:
+            'PrimeVue theme presets, header & sidebar layouts, and Laravel-first structure make it easy to evolve the starter into your own product.',
         icon: Settings,
     },
 ] as const
@@ -141,13 +159,19 @@ const featureCards = [
 
         <Container fluid>
             <div class="relative mx-auto flex min-h-svh max-w-7xl flex-col px-4 py-6 sm:px-6 md:px-8 lg:px-10 lg:py-8">
+                <FlashMessages />
+
                 <section
                     aria-labelledby="welcome-heading"
                     class="flex flex-1 items-center py-16 sm:py-20 lg:py-24"
                 >
                     <div class="mx-auto flex w-full max-w-5xl flex-col items-center text-center">
                         <div
-                            v-animateonscroll.once="{ enterClass: heroTagEnterClass, threshold: [0.1], rootMargin: '0px 0px -10% 0px' }"
+                            v-animateonscroll.once="{
+                                enterClass: heroTagEnterClass,
+                                threshold: [0.1],
+                                rootMargin: '0px 0px -10% 0px',
+                            }"
                             class="flex gap-4"
                         >
                             <Tag
@@ -169,14 +193,22 @@ const featureCards = [
 
                         <h1
                             id="welcome-heading"
-                            v-animateonscroll.once="{ enterClass: heroHeadingEnterClass, threshold: [0.1], rootMargin: '0px 0px -8% 0px' }"
+                            v-animateonscroll.once="{
+                                enterClass: heroHeadingEnterClass,
+                                threshold: [0.1],
+                                rootMargin: '0px 0px -8% 0px',
+                            }"
                             class="mt-8 max-w-4xl text-5xl font-semibold tracking-tight text-balance text-surface-950 sm:text-6xl lg:text-7xl dark:text-white dark:text-shadow-lg"
                         >
                             Laravel + PrimeVue Starter Kit
                         </h1>
 
                         <p
-                            v-animateonscroll.once="{ enterClass: heroCopyEnterClass, threshold: [0.1], rootMargin: '0px 0px -8% 0px' }"
+                            v-animateonscroll.once="{
+                                enterClass: heroCopyEnterClass,
+                                threshold: [0.1],
+                                rootMargin: '0px 0px -8% 0px',
+                            }"
                             class="mt-6 max-w-3xl text-base leading-8 text-surface-600 sm:text-lg dark:text-surface-300"
                         >
                             A production-ready Laravel starter template powered by PrimeVue. Build beautiful,
@@ -184,7 +216,11 @@ const featureCards = [
                         </p>
 
                         <nav
-                            v-animateonscroll.once="{ enterClass: heroActionsEnterClass, threshold: [0.1], rootMargin: '0px 0px -8% 0px' }"
+                            v-animateonscroll.once="{
+                                enterClass: heroActionsEnterClass,
+                                threshold: [0.1],
+                                rootMargin: '0px 0px -8% 0px',
+                            }"
                             aria-label="Primary actions"
                             class="mt-10 flex flex-wrap items-center justify-center gap-3"
                         >
@@ -201,7 +237,7 @@ const featureCards = [
                                 </template>
                             </Button>
                             <Button
-                                v-else
+                                v-else-if="props.canRegister"
                                 :as="InertiaLink"
                                 :href="route('register')"
                                 label="Sign up"
@@ -239,18 +275,25 @@ const featureCards = [
                     <div class="mx-auto max-w-2xl text-center">
                         <h2
                             id="feature-heading"
-                            v-animateonscroll.once="{ enterClass: sectionTitleEnterClass, threshold: [0.15], rootMargin: '0px 0px -6% 0px' }"
+                            v-animateonscroll.once="{
+                                enterClass: sectionTitleEnterClass,
+                                threshold: [0.15],
+                                rootMargin: '0px 0px -6% 0px',
+                            }"
                             class="text-3xl font-semibold tracking-tight text-surface-950 sm:text-4xl dark:text-white"
                         >
                             Everything you need to build modern Laravel + Vue apps
                         </h2>
                         <p
-                            v-animateonscroll.once="{ enterClass: sectionCopyEnterClass, threshold: [0.15], rootMargin: '0px 0px -6% 0px' }"
+                            v-animateonscroll.once="{
+                                enterClass: sectionCopyEnterClass,
+                                threshold: [0.15],
+                                rootMargin: '0px 0px -6% 0px',
+                            }"
                             class="mt-4 text-base leading-8 text-surface-600 dark:text-surface-300"
                         >
                             Start with a solid foundation. This starter kit includes all the essentials for building
-                            production-ready
-                            Laravel applications with PrimeVue's powerful component system.
+                            production-ready Laravel applications with PrimeVue's powerful component system.
                         </p>
                     </div>
 
@@ -258,7 +301,11 @@ const featureCards = [
                         <Card
                             v-for="feature in featureCards"
                             :key="feature.title"
-                            v-animateonscroll.once="{ enterClass: featureCardEnterClass, threshold: [0.2], rootMargin: '0px 0px -8% 0px' }"
+                            v-animateonscroll.once="{
+                                enterClass: featureCardEnterClass,
+                                threshold: [0.2],
+                                rootMargin: '0px 0px -8% 0px',
+                            }"
                             class="group h-full border border-surface-200/80 bg-white/80 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-1 hover:border-surface-300 dark:border-surface-800/80 dark:bg-surface-900/70 dark:hover:border-surface-700"
                             pt:body:class="h-full"
                             pt:content:class="flex h-full flex-col p-4"
@@ -287,7 +334,11 @@ const featureCards = [
 
                 <section class="mx-auto w-full max-w-6xl py-14 sm:py-16">
                     <div
-                        v-animateonscroll.once="{ enterClass: ctaCardEnterClass, threshold: [0.2], rootMargin: '0px 0px -10% 0px' }"
+                        v-animateonscroll.once="{
+                            enterClass: ctaCardEnterClass,
+                            threshold: [0.2],
+                            rootMargin: '0px 0px -10% 0px',
+                        }"
                     >
                         <Card
                             class="border border-surface-200/80 bg-white/80 backdrop-blur-sm dark:border-surface-800/80 dark:bg-surface-900/75"
@@ -310,7 +361,11 @@ const featureCards = [
                                 </p>
 
                                 <div
-                                    v-animateonscroll.once="{ enterClass: ctaActionsEnterClass, threshold: [0.25], rootMargin: '0px 0px -8% 0px' }"
+                                    v-animateonscroll.once="{
+                                        enterClass: ctaActionsEnterClass,
+                                        threshold: [0.25],
+                                        rootMargin: '0px 0px -8% 0px',
+                                    }"
                                     class="mt-8 flex flex-wrap items-center justify-center gap-3"
                                 >
                                     <Button
@@ -343,7 +398,11 @@ const featureCards = [
                                 </div>
 
                                 <div
-                                    v-animateonscroll.once="{ enterClass: ctaMetaEnterClass, threshold: [0.25], rootMargin: '0px 0px -8% 0px' }"
+                                    v-animateonscroll.once="{
+                                        enterClass: ctaMetaEnterClass,
+                                        threshold: [0.25],
+                                        rootMargin: '0px 0px -8% 0px',
+                                    }"
                                     class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-surface-200 pt-6 text-sm text-surface-500 dark:border-surface-800 dark:text-surface-400 sm:flex-row sm:gap-6"
                                 >
                                     <div class="">

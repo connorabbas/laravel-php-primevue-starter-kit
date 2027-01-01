@@ -6,4 +6,4 @@ paths:
 # Providers
 
 ## Keep Fortify workflow notifications scoped
-Fortify's provider may call `Inertia::flash()` for framework workflow notifications such as two-factor setup. Keep this exception narrow and preserve session `status` for Fortify's authentication and verification state.
+Use `Inertia::flash()` in Fortify's successful verification resend, password reset, and two-factor response handlers. Delegate to the original response so JSON and the framework's session `status` retain their behavior. Display server-driven notifications through the layouts and `AppRoot.vue`.

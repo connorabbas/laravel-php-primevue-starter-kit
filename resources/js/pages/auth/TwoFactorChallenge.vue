@@ -40,15 +40,11 @@ const toggleMode = () => {
         description="Complete two-factor authentication to finish signing in to your account."
     >
         <template #title>
-            <div class="text-center">
-                Two-factor challenge
-            </div>
+            <div class="text-center">Two-factor challenge</div>
         </template>
 
         <template #subtitle>
-            <div class="text-center">
-                Enter the code from your authenticator application.
-            </div>
+            <div class="text-center">Enter the code from your authenticator application.</div>
         </template>
 
         <form

@@ -26,7 +26,8 @@ class PasswordUpdateTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/settings/password');
+            ->assertRedirect(route('settings.password.edit'))
+            ->assertInertiaFlash('success_toast', 'Your password has been updated.');
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
@@ -45,7 +46,8 @@ class PasswordUpdateTest extends TestCase
             ]);
 
         $response
-            ->assertSessionHasErrors('current_password')
+            ->assertSessionHasErrors(['current_password' => 'The provided password does not match your current password.'])
+            ->assertInertiaFlashMissing('success_toast')
             ->assertRedirect('/settings/password');
     }
 }

@@ -1,12 +1,19 @@
-import { defineConfig, loadEnv } from 'vite'
+import { fileURLToPath, URL } from 'node:url'
+import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus'
 import laravel from 'laravel-vite-plugin'
 import { google } from 'laravel-vite-plugin/fonts'
 import vue from '@vitejs/plugin-vue'
-import tailwindcss from "@tailwindcss/vite"
+import tailwindcss from '@tailwindcss/vite'
 import Components from 'unplugin-vue-components/vite'
 import { PrimeVueResolver } from '@primevue/auto-import-resolver'
 
-// https://vitejs.dev/config/
+const generatedFiles = [
+    'components.d.ts',
+    'resources/js/types/generated.d.ts',
+    'resources/js/types/typescript-transformer-manifest.json',
+    'resources/js/utils/route.ts',
+]
+
 export default defineConfig(({ mode, isSsrBuild }) => {
     // https://vite.dev/config/#using-environment-variables-in-config
     const env = loadEnv(mode, process.cwd(), '')
@@ -14,7 +21,28 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     const devServerUrl = env.VITE_DEV_SERVER_URL ? new URL(env.VITE_DEV_SERVER_URL) : undefined
 
     return {
-        plugins: [
+        lint: {
+            plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'vue'],
+            options: { denyWarnings: true, typeAware: true },
+            rules: { 'typescript/no-explicit-any': 'off' },
+            ignorePatterns: ['vendor/**', 'dist/**', 'public/**', 'bootstrap/ssr/**', 'storage/**', ...generatedFiles],
+        },
+        fmt: {
+            printWidth: 120,
+            tabWidth: 4,
+            endOfLine: 'lf',
+            singleQuote: true,
+            semi: false,
+            htmlWhitespaceSensitivity: 'css',
+            ignorePatterns: generatedFiles,
+            overrides: [
+                {
+                    files: ['**/*.vue'],
+                    options: { singleAttributePerLine: true },
+                },
+            ],
+        },
+        plugins: lazyPlugins(() => [
             laravel({
                 input: 'resources/js/app.ts',
                 ssr: 'resources/js/ssr.ts',
@@ -26,10 +54,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                         styles: ['normal', 'italic'],
                         subsets: ['latin'],
                         display: 'swap',
-                        preload: [
-                            { weight: 400 },
-                            { weight: 700 },
-                        ],
+                        preload: [{ weight: 400 }, { weight: 700 }],
                         fallbacks: ['system-ui', 'sans-serif'],
                     }),
                 ],
@@ -46,7 +71,12 @@ export default defineConfig(({ mode, isSsrBuild }) => {
             Components({
                 resolvers: [PrimeVueResolver()],
             }),
-        ],
+        ]),
+        resolve: {
+            alias: {
+                '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
+            },
+        },
         server: {
             port: devPort,
             strictPort: true,

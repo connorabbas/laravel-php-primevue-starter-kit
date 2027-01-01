@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
 import SettingsLayout from '@/layouts/UserSettingsLayout.vue'
@@ -8,21 +8,18 @@ import InputErrors from '@/components/InputErrors.vue'
 import { route } from '@/utils/route'
 
 defineProps<{
-    mustVerifyEmail: boolean,
-    status?: string,
+    mustVerifyEmail: boolean
 }>()
 
-const breadcrumbs = [
-    { label: 'Dashboard', route: route('dashboard') },
-    { label: 'Profile settings' },
-]
+const breadcrumbs = [{ label: 'Dashboard', route: route('dashboard') }, { label: 'Profile settings' }]
 
 const deleteUserModalOpen = ref(false)
 
-const user = usePage().props.auth.user
+const page = usePage()
+const user = computed(() => page.props.auth.user)
 const updateProfileForm = useForm({
-    name: user?.name,
-    email: user?.email,
+    name: user.value?.name ?? '',
+    email: user.value?.email ?? '',
 })
 
 const sendVerificationForm = useForm({})
@@ -32,7 +29,7 @@ const sendEmailVerification = () => {
 
 const updateProfileInformation = () => {
     updateProfileForm.patch(route('profile.update'), {
-        preserveScroll: true
+        preserveScroll: true,
     })
 }
 </script>
@@ -49,12 +46,8 @@ const updateProfileInformation = () => {
                     pt:body:class="max-w-2xl space-y-3"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Profile information
-                    </template>
-                    <template #subtitle>
-                        Update your name and email address
-                    </template>
+                    <template #title> Profile information </template>
+                    <template #subtitle> Update your name and email address </template>
                     <template #content>
                         <form
                             class="space-y-6"
@@ -96,14 +89,6 @@ const updateProfileInformation = () => {
                                         label="Click here to re-send the verification email."
                                         @click="sendEmailVerification"
                                     />
-                                    <Message
-                                        v-if="status === 'verification-link-sent'"
-                                        severity="success"
-                                        :closable="false"
-                                        class="shadow-sm mt-4"
-                                    >
-                                        A new verification link has been sent to your email address.
-                                    </Message>
                                 </p>
                             </div>
                             <Button
@@ -118,12 +103,8 @@ const updateProfileInformation = () => {
                     pt:body:class="max-w-2xl space-y-3"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Delete account
-                    </template>
-                    <template #subtitle>
-                        Delete your account and all of its resources
-                    </template>
+                    <template #title> Delete account </template>
+                    <template #subtitle> Delete your account and all of its resources </template>
                     <template #content>
                         <DeleteUserModal v-model:visible="deleteUserModalOpen" />
                         <Message
@@ -132,12 +113,8 @@ const updateProfileInformation = () => {
                         >
                             <div class="flex flex-col gap-4">
                                 <div>
-                                    <div class="text-lg">
-                                        Warning
-                                    </div>
-                                    <div>
-                                        Please proceed with caution, this cannot be undone.
-                                    </div>
+                                    <div class="text-lg">Warning</div>
+                                    <div>Please proceed with caution, this cannot be undone.</div>
                                 </div>
                                 <div>
                                     <Button

@@ -9,23 +9,23 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.36",
         "laravel/framework": "^13.15",
-        "spatie/laravel-data": "^4.14",
+        "laravel/tinker": "^3.0",
+        "spatie/laravel-data": "^4.22",
         "spatie/laravel-typescript-transformer": "^3.0"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.23",
-        "larastan/larastan": "^3.4",
+        "fakerphp/faker": "^1.24.1",
+        "larastan/larastan": "^3.9",
         "laravel/boost": "^2.11",
-        "laravel/pail": "^1.2.2",
-        "laravel/pint": "^1.13",
+        "laravel/pail": "^1.2.3",
+        "laravel/pint": "^1.25.1",
         "laravel/sail": "^1.41",
-        "laravel/tinker": "^3.0",
-        "mockery/mockery": "^1.6",
-        "nunomaduro/collision": "^8.6",
+        "mockery/mockery": "^1.6.12",
+        "nunomaduro/collision": "^8.8.2",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^12.0"
     },
@@ -34,10 +34,7 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        },
-        "files": [
-            "app/helpers.php"
-        ]
+        }
     },
     "autoload-dev": {
         "psr-4": {
@@ -64,6 +61,11 @@
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74,#a3e635\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" \"php artisan typescript:transform --watch\" --names=server,queue,logs,vite,types"
+        ],
+        "dev:ssr": [
+            "npm run build:ssr",
+            "Composer\\Config::disableProcessTimeout",
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"php artisan inertia:start-ssr\" --names=server,queue,logs,ssr"
         ],
         "test": [
             "@php artisan config:clear --ansi",

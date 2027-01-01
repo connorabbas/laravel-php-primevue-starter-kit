@@ -9,9 +9,9 @@ import noir from '@/theme/noir-preset'
 import warm from '@/theme/warm-preset'
 
 interface ThemePreset {
-    label: string,
-    value: string,
-    preset: Preset,
+    label: string
+    value: string
+    preset: Preset
 }
 
 const presets = ref<ThemePreset[]>([
@@ -25,10 +25,7 @@ const presets = ref<ThemePreset[]>([
 const selectedPreset: Ref<string> = useStorage('theme-preset', 'noir')
 
 function getCurrentPreset(): Preset {
-    return (
-        presets.value.find((p) => p.value === selectedPreset.value)?.preset ||
-        presets.value[3].preset
-    )
+    return presets.value.find((p) => p.value === selectedPreset.value)?.preset || presets.value[3].preset
 }
 
 function setPreset(presetValue: string): void {

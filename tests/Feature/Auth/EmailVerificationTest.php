@@ -4,9 +4,11 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use ReflectionClass;
 use Tests\TestCase;
@@ -19,9 +21,34 @@ class EmailVerificationTest extends TestCase
     {
         $user = User::factory()->unverified()->create();
 
-        $response = $this->actingAs($user)->get('/verify-email');
+        $response = $this->actingAs($user)->get(route('verification.notice'));
 
         $response->assertStatus(200);
+    }
+
+    public function test_resending_a_verification_link_flashes_an_inline_message(): void
+    {
+        $user = User::factory()->unverified()->create();
+        Notification::fake();
+
+        $response = $this->actingAs($user)
+            ->from(route('verification.notice'))
+            ->post(route('verification.send'));
+
+        $response->assertRedirect(route('verification.notice'))
+            ->assertInertiaFlash('success_message', 'A new verification link has been sent to your email address.');
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_json_verification_response_does_not_flash_a_message(): void
+    {
+        $user = User::factory()->unverified()->create();
+        Notification::fake();
+
+        $response = $this->actingAs($user)->postJson(route('verification.send'));
+
+        $response->assertAccepted()->assertInertiaFlashMissing('success_message');
+        Notification::assertSentTo($user, VerifyEmail::class);
     }
 
     public function test_email_can_be_verified(): void

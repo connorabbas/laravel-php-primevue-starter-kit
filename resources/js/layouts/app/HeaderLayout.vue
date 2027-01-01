@@ -12,20 +12,17 @@ import PanelMenu from '@/components/router-link-menus/PanelMenu.vue'
 import Breadcrumb from '@/components/router-link-menus/Breadcrumb.vue'
 import { MenuItem } from '@/types'
 
-const props = withDefaults(defineProps<{
-    breadcrumbs?: MenuItem[],
-}>(), {
-    breadcrumbs: () => [],
-})
+const props = withDefaults(
+    defineProps<{
+        breadcrumbs?: MenuItem[]
+    }>(),
+    {
+        breadcrumbs: () => [],
+    },
+)
 
 const page = usePage()
-const {
-    currentRoute,
-    mobileMenuOpen,
-    menuItems,
-    expandedKeys,
-    userMenuItems,
-} = useAppLayout()
+const { currentRoute, mobileMenuOpen, menuItems, expandedKeys, userMenuItems } = useAppLayout()
 </script>
 
 <template>
@@ -59,7 +56,11 @@ const {
                     </template>
                 </Drawer>
                 <ScrollTop
-                    :buttonProps="{ class: 'fixed! right-4! bottom-4! md:right-8! md:bottom-8! z-[1000]!', rounded: true, raised: true }"
+                    :buttonProps="{
+                        class: 'fixed! right-4! bottom-4! md:right-8! md:bottom-8! z-[1000]!',
+                        rounded: true,
+                        raised: true,
+                    }"
                 />
             </Teleport>
         </ClientOnly>
@@ -111,14 +112,13 @@ const {
 
             <main>
                 <Container vertical>
-                    <!-- Session-based Flash Messages -->
-                    <FlashMessages />
-
                     <!-- Breadcrumbs -->
                     <Breadcrumb
                         v-if="props.breadcrumbs.length"
                         :model="props.breadcrumbs"
                     />
+
+                    <FlashMessages />
 
                     <!-- Page Content -->
                     <slot />

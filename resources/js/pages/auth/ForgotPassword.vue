@@ -6,11 +6,7 @@ import InputErrors from '@/components/InputErrors.vue'
 import InputText from 'primevue/inputtext'
 import { route } from '@/utils/route'
 
-const props = defineProps<{
-    status?: string
-}>()
-
-type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement };
+type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement }
 const emailInput = useTemplateRef<InputTextType>('email-input')
 
 const forgotPasswordForm = useForm({
@@ -33,29 +29,12 @@ onMounted(() => {
         title="Forgot password"
         description="Request a password reset link to regain access to your account."
     >
-        <template
-            v-if="props.status"
-            #message
-        >
-            <Message
-                severity="success"
-                :closable="false"
-                class="shadow-sm"
-            >
-                {{ props.status }}
-            </Message>
-        </template>
-
         <template #title>
-            <div class="text-center">
-                Forgot password
-            </div>
+            <div class="text-center">Forgot password</div>
         </template>
 
         <template #subtitle>
-            <div class="text-center">
-                Enter your email address to receive a password reset link
-            </div>
+            <div class="text-center">Enter your email address to receive a password reset link</div>
         </template>
 
         <form
@@ -88,13 +67,13 @@ onMounted(() => {
 
             <div class="text-center">
                 <span class="text-muted-color mr-1">Or, return to</span>
-                <InertiaLink :href="route('login')">
-                    <Button
-                        class="p-0"
-                        variant="link"
-                        label="log in"
-                    />
-                </InertiaLink>
+                <Button
+                    :as="InertiaLink"
+                    :href="route('login')"
+                    class="p-0 no-underline"
+                    variant="link"
+                    label="log in"
+                />
             </div>
         </form>
     </GuestAuthLayout>

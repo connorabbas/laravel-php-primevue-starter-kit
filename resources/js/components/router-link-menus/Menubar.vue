@@ -7,14 +7,11 @@ import type { MenuItem } from '@/types'
 import { ptViewMerge } from '@/utils'
 
 interface ExtendedMenubarProps extends Omit<MenubarProps, 'model'> {
-    model?: MenuItem[] | undefined;
+    model?: MenuItem[] | undefined
 }
-const componentProps = withDefaults(
-    defineProps<ExtendedMenubarProps>(),
-    { breakpoint: '1024px' }
-)
+const componentProps = withDefaults(defineProps<ExtendedMenubarProps>(), { breakpoint: '1024px' })
 
-type MenubarType = InstanceType<typeof Menubar>;
+type MenubarType = InstanceType<typeof Menubar>
 const childRef = useTemplateRef<MenubarType>('child-ref')
 
 defineExpose({ $el: childRef })
@@ -42,7 +39,8 @@ defineExpose({ $el: childRef })
                 :target="item.target"
                 :class="[
                     'p-menubar-item-link',
-                    { 'font-bold! text-primary hover:text-[var(--p-menubar-item-focus-color)]': item.active }, item.class
+                    { 'font-bold! text-primary hover:text-[var(--p-menubar-item-focus-color)]': item.active },
+                    item.class,
                 ]"
                 :style="item.style"
                 :aria-disabled="item.disabled === true"
