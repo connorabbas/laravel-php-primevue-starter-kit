@@ -7,7 +7,7 @@ import Components from 'unplugin-vue-components/vite'
 import { PrimeVueResolver } from '@primevue/auto-import-resolver'
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
     // https://vite.dev/config/#using-environment-variables-in-config
     const env = loadEnv(mode, process.cwd(), '')
     const devPort = env.VITE_APP_PORT ? Number(env.VITE_APP_PORT) : 5173
@@ -62,5 +62,6 @@ export default defineConfig(({ mode }) => {
         preview: {
             port: devPort,
         },
+        ssr: isSsrBuild ? { noExternal: true } : undefined,
     }
 })
