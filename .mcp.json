@@ -1,0 +1,21 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "php",
+            "args": [
+                "artisan",
+                "boost:mcp"
+            ]
+        },
+        "primevue": {
+            "command": "npx",
+            "args": [
+                "--yes",
+                "--package=@primevue/mcp@4.5.5",
+                "--package=@modelcontextprotocol/sdk@1.27.1",
+                "--",
+                "primevue-mcp"
+            ]
+        }
+    }
+}
