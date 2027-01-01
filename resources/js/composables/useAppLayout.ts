@@ -31,8 +31,8 @@ export function useAppLayout() {
             items: [
                 {
                     key: 'resources-laravel',
-                    label: 'Laravel Docs',
-                    url: 'https://laravel.com/docs/master',
+                    label: 'Laravel PHP Docs',
+                    url: 'https://laravel.com/php/docs/master',
                     target: '_blank',
                     lucideIcon: ExternalLink,
                 },
