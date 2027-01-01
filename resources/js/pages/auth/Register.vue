@@ -17,7 +17,7 @@ type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement }
 const nameInput = useTemplateRef<InputTextType>('name-input')
 
 const submit = () => {
-    registerForm.post(route('register'), {
+    registerForm.post(route('register.store'), {
         onFinish: () => registerForm.reset('password', 'password_confirmation'),
     })
 }
@@ -114,13 +114,13 @@ onMounted(() => {
 
             <div class="text-center">
                 <span class="text-muted-color mr-1">Already have an account?</span>
-                <InertiaLink :href="route('login')">
-                    <Button
-                        class="p-0"
-                        variant="link"
-                        label="Log in"
-                    />
-                </InertiaLink>
+                <Button
+                    :as="InertiaLink"
+                    :href="route('login')"
+                    class="p-0 no-underline"
+                    variant="link"
+                    label="Log in"
+                />
             </div>
         </form>
     </GuestAuthLayout>

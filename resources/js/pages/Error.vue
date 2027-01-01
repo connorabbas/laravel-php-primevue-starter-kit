@@ -33,16 +33,17 @@ const props = defineProps<{
                             <p class="text-xl font-semibold text-muted-color">
                                 {{ props.detail }}
                             </p>
-                            <InertiaLink :href="props.homepageRoute">
-                                <Button
-                                    label="Back to homepage"
-                                    raised
-                                >
-                                    <template #icon>
-                                        <ArrowLeft />
-                                    </template>
-                                </Button>
-                            </InertiaLink>
+                            <Button
+                                :as="InertiaLink"
+                                :href="props.homepageRoute"
+                                class="no-underline"
+                                label="Back to homepage"
+                                raised
+                            >
+                                <template #icon>
+                                    <ArrowLeft />
+                                </template>
+                            </Button>
                         </div>
                     </template>
                 </Card>

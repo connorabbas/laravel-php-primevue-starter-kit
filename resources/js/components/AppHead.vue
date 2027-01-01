@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { Head as InertiaHead } from '@inertiajs/vue3'
+import { Head as InertiaHead, usePage } from '@inertiajs/vue3'
 
-const props = defineProps<{
-    title: string
-    description: string
-}>()
+const props = withDefaults(
+    defineProps<{
+        title: string
+        description?: string
+    }>(),
+    {
+        description: 'A Laravel starter kit with Inertia, Vue, TypeScript and PrimeVue.',
+    },
+)
+
+const page = usePage()
 </script>
 
 <template>
@@ -12,7 +19,7 @@ const props = defineProps<{
         <meta
             head-key="og:title"
             property="og:title"
-            :content="props.title"
+            :content="props.title || page.props.config.appName"
         />
         <meta
             head-key="description"

@@ -4,12 +4,7 @@ import type { Page, PageProps } from '@inertiajs/core'
 import { FilterMatchMode } from '@primevue/core/api'
 import { PageState, DataTablePageEvent } from 'primevue'
 import debounce from 'lodash-es/debounce'
-import type {
-    SharedPageProps,
-    PrimeVueDataFilters,
-    InertiaRouterFetchCallbacks,
-    PaginatedDataVisitPayload,
-} from '@/types'
+import type { PrimeVueDataFilters, InertiaRouterFetchCallbacks, PaginatedDataVisitPayload } from '@/types'
 
 interface QueryParams {
     filters?: PrimeVueDataFilters
@@ -17,7 +12,7 @@ interface QueryParams {
     rows?: string
     sortField?: string
     sortOrder?: string
-    [key: string]: any
+    [key: string]: unknown
 }
 interface PaginationState {
     page: number
@@ -27,11 +22,6 @@ interface SortState {
     field: string
     order: number
 }
-type InertiaPageProps = PageProps &
-    Omit<SharedPageProps, 'queryParams'> & {
-        queryParams: QueryParams
-    }
-
 function formatDateForQuery(date: Date): string {
     const year = date.getFullYear()
     const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -92,7 +82,7 @@ export function usePaginatedData(
     initialFilters: PrimeVueDataFilters = {},
     initialRows: number = 20,
 ) {
-    const page = usePage<InertiaPageProps>()
+    const page = usePage<{ queryParams: QueryParams }>()
     const processing = ref<boolean>(false)
     const filters = ref<PrimeVueDataFilters>(structuredClone(toRaw(initialFilters)))
     const sorting = ref<SortState>({

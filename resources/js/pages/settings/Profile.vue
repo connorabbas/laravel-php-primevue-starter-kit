@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
 import SettingsLayout from '@/layouts/UserSettingsLayout.vue'
@@ -9,17 +9,17 @@ import { route } from '@/utils/route'
 
 defineProps<{
     mustVerifyEmail: boolean
-    status?: string
 }>()
 
 const breadcrumbs = [{ label: 'Dashboard', route: route('dashboard') }, { label: 'Profile settings' }]
 
 const deleteUserModalOpen = ref(false)
 
-const user = usePage().props.auth.user
+const page = usePage()
+const user = computed(() => page.props.auth.user)
 const updateProfileForm = useForm({
-    name: user?.name,
-    email: user?.email,
+    name: user.value?.name ?? '',
+    email: user.value?.email ?? '',
 })
 
 const sendVerificationForm = useForm({})
@@ -89,14 +89,6 @@ const updateProfileInformation = () => {
                                         label="Click here to re-send the verification email."
                                         @click="sendEmailVerification"
                                     />
-                                    <Message
-                                        v-if="status === 'verification-link-sent'"
-                                        severity="success"
-                                        :closable="false"
-                                        class="shadow-sm mt-4"
-                                    >
-                                        A new verification link has been sent to your email address.
-                                    </Message>
                                 </p>
                             </div>
                             <Button

@@ -92,26 +92,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Fortify Route Paths
-    |--------------------------------------------------------------------------
-    |
-    | These values allow you to customize endpoint paths while still relying on
-    | Fortify's built-in controllers and route names.
-    |
-    */
-
-    'paths' => [
-        'verification' => [
-            'notice' => '/verify-email',
-            'verify' => '/verify-email/{id}/{hash}',
-        ],
-        'password' => [
-            'confirm' => '/confirm-password',
-        ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Fortify Routes Middleware
     |--------------------------------------------------------------------------
     |

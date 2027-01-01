@@ -18,8 +18,8 @@ const sidebarNavItems = computed(() => [
     {
         title: 'Password',
         icon: KeyRound,
-        route: route('password.edit'),
-        active: currentRoute.value == 'password.edit',
+        route: route('settings.password.edit'),
+        active: currentRoute.value === 'settings.password.edit',
     },
     {
         title: 'Two-Factor Auth',
@@ -30,8 +30,8 @@ const sidebarNavItems = computed(() => [
     {
         title: 'Appearance',
         icon: Palette,
-        route: route('appearance'),
-        active: currentRoute.value == 'appearance',
+        route: route('appearance.edit'),
+        active: currentRoute.value === 'appearance.edit',
     },
 ])
 </script>

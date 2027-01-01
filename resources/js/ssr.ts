@@ -25,7 +25,7 @@ createServer((page) =>
             // Site light/dark mode, set from cookie for SSR
             const cookieColorMode = props.initialPage.props.colorScheme
             const colorMode = useSiteColorMode({
-                cookieColorMode,
+                cookieColorMode: cookieColorMode === 'light' || cookieColorMode === 'dark' ? cookieColorMode : 'auto',
                 emitAuto: true,
             })
 

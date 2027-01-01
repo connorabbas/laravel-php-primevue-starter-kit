@@ -31,12 +31,6 @@ const props = withDefaults(
             </InertiaLink>
         </div>
         <FlashMessages class="w-full sm:max-w-lg" />
-        <div
-            v-if="$slots.message"
-            class="w-full sm:max-w-lg mb-6"
-        >
-            <slot name="message" />
-        </div>
         <div class="w-full sm:max-w-lg">
             <Card
                 pt:caption:class="space-y-2"

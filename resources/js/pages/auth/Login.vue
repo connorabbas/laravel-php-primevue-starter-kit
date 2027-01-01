@@ -8,7 +8,7 @@ import { route } from '@/utils/route'
 
 const props = defineProps<{
     canResetPassword: boolean
-    status?: string
+    canRegister: boolean
 }>()
 
 type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement }
@@ -21,7 +21,7 @@ const loginForm = useForm({
 })
 
 const submit = () => {
-    loginForm.post(route('login'), {
+    loginForm.post(route('login.store'), {
         onFinish: () => loginForm.reset('password'),
     })
 }
@@ -38,19 +38,6 @@ onMounted(() => {
         title="Log in"
         description="Log in to access your account, dashboard, and application workspace."
     >
-        <template
-            v-if="props.status"
-            #message
-        >
-            <Message
-                severity="success"
-                :closable="false"
-                class="shadow-sm"
-            >
-                {{ props.status }}
-            </Message>
-        </template>
-
         <template #title>
             <div class="text-center">Log in to your account</div>
         </template>
@@ -81,16 +68,14 @@ onMounted(() => {
             <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                     <label for="password">Password</label>
-                    <InertiaLink
+                    <Button
                         v-if="props.canResetPassword"
+                        :as="InertiaLink"
                         :href="route('password.request')"
-                    >
-                        <Button
-                            class="p-0"
-                            variant="link"
-                            label="Forgot your password?"
-                        />
-                    </InertiaLink>
+                        class="p-0 no-underline"
+                        variant="link"
+                        label="Forgot your password?"
+                    />
                 </div>
                 <Password
                     v-model="loginForm.password"
@@ -128,15 +113,18 @@ onMounted(() => {
                 />
             </div>
 
-            <div class="text-center">
+            <div
+                v-if="props.canRegister"
+                class="text-center"
+            >
                 <span class="text-muted-color mr-1">Don't have an account?</span>
-                <InertiaLink :href="route('register')">
-                    <Button
-                        class="p-0"
-                        variant="link"
-                        label="Sign up"
-                    />
-                </InertiaLink>
+                <Button
+                    :as="InertiaLink"
+                    :href="route('register')"
+                    class="p-0 no-underline"
+                    variant="link"
+                    label="Sign up"
+                />
             </div>
         </form>
     </GuestAuthLayout>

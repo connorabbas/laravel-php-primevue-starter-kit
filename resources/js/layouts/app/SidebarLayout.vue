@@ -134,8 +134,6 @@ const toggleSidebar = () => {
                     vertical
                     fluid
                 >
-                    <FlashMessages />
-
                     <div class="flex gap-4 items-center">
                         <Button
                             v-tooltip.right="`${sidebarOpen ? 'Collapse' : 'Expand'} Sidebar`"
@@ -154,6 +152,8 @@ const toggleSidebar = () => {
                             :model="props.breadcrumbs"
                         />
                     </div>
+
+                    <FlashMessages />
 
                     <!-- Page Content -->
                     <slot />

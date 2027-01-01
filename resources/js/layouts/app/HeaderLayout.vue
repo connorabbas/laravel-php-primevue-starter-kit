@@ -112,14 +112,13 @@ const { currentRoute, mobileMenuOpen, menuItems, expandedKeys, userMenuItems } =
 
             <main>
                 <Container vertical>
-                    <!-- Session-based Flash Messages -->
-                    <FlashMessages />
-
                     <!-- Breadcrumbs -->
                     <Breadcrumb
                         v-if="props.breadcrumbs.length"
                         :model="props.breadcrumbs"
                     />
+
+                    <FlashMessages />
 
                     <!-- Page Content -->
                     <slot />

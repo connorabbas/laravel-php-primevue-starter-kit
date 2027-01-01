@@ -20,7 +20,7 @@ const updatePasswordForm = useForm({
 })
 
 const updatePassword = () => {
-    updatePasswordForm.put(route('user-password.update'), {
+    updatePasswordForm.put(route('settings.password.update'), {
         preserveScroll: true,
         onSuccess: () => {
             updatePasswordForm.reset()

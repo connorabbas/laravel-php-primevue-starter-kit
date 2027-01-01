@@ -3,7 +3,8 @@ import '../css/tailwind.css'
 
 import { createInertiaApp } from '@inertiajs/vue3'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
-import { createSSRApp, DefineComponent, h } from 'vue'
+import { createApp, createSSRApp, h } from 'vue'
+import type { DefineComponent } from 'vue'
 
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
@@ -23,7 +24,9 @@ void createInertiaApp({
         // Site light/dark mode
         const colorMode = useSiteColorMode({ emitAuto: true })
 
-        createSSRApp({
+        const createVueApp = el.hasChildNodes() ? createSSRApp : createApp
+
+        createVueApp({
             render: () =>
                 h(
                     AppRoot,

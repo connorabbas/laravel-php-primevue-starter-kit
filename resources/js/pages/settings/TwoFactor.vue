@@ -10,7 +10,6 @@ import InputErrors from '@/components/InputErrors.vue'
 import { route } from '@/utils/route'
 
 const props = defineProps<{
-    status?: string
     twoFactorEnabled: boolean
     requiresConfirmation: boolean
     isConfirming: boolean
@@ -34,24 +33,6 @@ const confirmTwoFactorForm = useForm({
 })
 
 const isSetupCodeComplete = computed(() => confirmationCode.value.length === 6)
-
-const statusMessage = computed(() => {
-    if (props.status === 'two-factor-authentication-enabled') {
-        return props.twoFactorEnabled
-            ? 'Two-factor authentication has been enabled.'
-            : 'Please finish configuring two-factor authentication below.'
-    }
-
-    if (props.status === 'two-factor-authentication-confirmed' && props.twoFactorEnabled) {
-        return 'Two-factor authentication is now confirmed and active.'
-    }
-
-    if (props.status === 'two-factor-authentication-disabled' && !props.twoFactorEnabled) {
-        return 'Two-factor authentication has been disabled.'
-    }
-
-    return null
-})
 
 const resetConfirmationState = () => {
     confirmationCode.value = ''
@@ -142,14 +123,6 @@ const copySetupKey = async () => {
                                 />
                             </div>
 
-                            <Message
-                                v-if="statusMessage"
-                                severity="success"
-                                :closable="false"
-                            >
-                                {{ statusMessage }}
-                            </Message>
-
                             <p class="text-sm text-muted-color">
                                 {{
                                     twoFactorEnabled
@@ -177,9 +150,17 @@ const copySetupKey = async () => {
                                 />
 
                                 <Button
-                                    v-if="twoFactorEnabled"
+                                    v-if="twoFactorEnabled && !requiresConfirmation"
+                                    label="View setup details"
+                                    severity="secondary"
+                                    variant="outlined"
+                                    @click="setupModalOpen = true"
+                                />
+
+                                <Button
+                                    v-if="twoFactorEnabled || isConfirming"
                                     :loading="disableTwoFactorForm.processing"
-                                    label="Disable two-factor"
+                                    :label="isConfirming ? 'Cancel setup' : 'Disable two-factor'"
                                     severity="danger"
                                     variant="outlined"
                                     @click="disableTwoFactor"
@@ -223,7 +204,7 @@ const copySetupKey = async () => {
             </div>
 
             <Dialog
-                v-if="isConfirming"
+                v-if="isConfirming || (twoFactorEnabled && !requiresConfirmation)"
                 v-model:visible="setupModalOpen"
                 class="w-full max-w-xl"
                 header="Enable Two-Factor Authentication"
@@ -233,8 +214,7 @@ const copySetupKey = async () => {
             >
                 <div class="space-y-6">
                     <p class="text-sm text-muted-color">
-                        To finish enabling two-factor authentication, scan the QR code or enter the setup code in your
-                        authenticator app.
+                        Scan the QR code or enter the setup key in your authenticator app.
                     </p>
 
                     <div

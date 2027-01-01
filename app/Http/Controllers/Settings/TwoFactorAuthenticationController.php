@@ -22,28 +22,17 @@ class TwoFactorAuthenticationController extends Controller implements HasMiddlew
 
     public function show(TwoFactorAuthenticationRequest $request): Response
     {
-        $request->ensureStateIsValid();
-
-        $user = $request->user();
-
-        if (!$user) {
-            abort(403);
-        }
-
-        $hasSecret = !is_null($user->two_factor_secret);
-        $setupKey = null;
-
-        if (is_string($user->two_factor_secret)) {
-            $setupKey = Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
-        }
+        $user = $request->authenticatedUser();
+        $secret = $user->two_factor_secret;
+        $hasSecret = is_string($secret);
+        $requiresConfirmation = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');
 
         return Inertia::render('settings/TwoFactor', [
-            'status' => $request->session()->get('status'),
-            'requiresConfirmation' => Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm'),
+            'requiresConfirmation' => $requiresConfirmation,
             'twoFactorEnabled' => $user->hasEnabledTwoFactorAuthentication(),
-            'isConfirming' => $hasSecret && is_null($user->two_factor_confirmed_at),
+            'isConfirming' => $hasSecret && $requiresConfirmation && is_null($user->two_factor_confirmed_at),
             'qrCode' => $hasSecret ? $user->twoFactorQrCodeSvg() : null,
-            'setupKey' => $setupKey,
+            'setupKey' => $hasSecret ? Fortify::currentEncrypter()->decrypt($secret) : null,
             'recoveryCodes' => $hasSecret ? $user->recoveryCodes() : [],
         ]);
     }

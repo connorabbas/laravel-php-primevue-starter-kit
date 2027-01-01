@@ -18,12 +18,14 @@ import {
 } from '@lucide/vue'
 import AppHead from '@/components/AppHead.vue'
 import Container from '@/components/Container.vue'
+import FlashMessages from '@/components/FlashMessages.vue'
 import SelectColorModeButton from '@/components/SelectColorModeButton.vue'
 import { route } from '@/utils/route'
 
 const props = defineProps<{
     laravelVersion: string
     phpVersion: string
+    canRegister: boolean
 }>()
 
 const page = usePage()
@@ -65,7 +67,7 @@ const featureCards = [
     {
         title: 'Production-ready tooling',
         description:
-            'TypeScript, ESLint, auto-imported PrimeVue components, Vite, and PHPStan level 8 support give a strong baseline from day one.',
+            'TypeScript, Vite Plus, auto-imported PrimeVue components, and PHPStan give a strong baseline from day one.',
         icon: Rocket,
     },
     {
@@ -157,6 +159,8 @@ const featureCards = [
 
         <Container fluid>
             <div class="relative mx-auto flex min-h-svh max-w-7xl flex-col px-4 py-6 sm:px-6 md:px-8 lg:px-10 lg:py-8">
+                <FlashMessages />
+
                 <section
                     aria-labelledby="welcome-heading"
                     class="flex flex-1 items-center py-16 sm:py-20 lg:py-24"
@@ -233,7 +237,7 @@ const featureCards = [
                                 </template>
                             </Button>
                             <Button
-                                v-else
+                                v-else-if="props.canRegister"
                                 :as="InertiaLink"
                                 :href="route('register')"
                                 label="Sign up"

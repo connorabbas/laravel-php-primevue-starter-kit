@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { useId, useTemplateRef } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import Password from 'primevue/password'
 import InputErrors from '@/components/InputErrors.vue'
 import { route } from '@/utils/route'
 
 const visible = defineModel<boolean>('visible', { default: false })
+const formId = useId()
+const passwordId = useId()
 
 type PasswordInputType = InstanceType<typeof Password> & { $el: HTMLElement }
 const passwordInput = useTemplateRef<PasswordInputType>('password-input')
@@ -38,6 +40,7 @@ const deleteUser = () => {
         :draggable="false"
         dismissableMask
         modal
+        @hide="form.resetAndClearErrors()"
     >
         <div class="mb-6">
             <p class="m-0 text-muted-color">
@@ -46,21 +49,25 @@ const deleteUser = () => {
             </p>
         </div>
 
-        <div class="flex flex-col gap-2">
+        <form
+            :id="formId"
+            class="flex flex-col gap-2"
+            @submit.prevent="deleteUser"
+        >
+            <label :for="passwordId">Current password</label>
             <Password
                 ref="password-input"
                 v-model="form.password"
                 :invalid="Boolean(form.errors?.password)"
                 :feedback="false"
                 :inputProps="{ autocomplete: 'current-password', autofocus: true }"
-                inputId="password"
+                :input-id="passwordId"
                 toggleMask
                 required
                 fluid
-                @keyup.enter="deleteUser"
             />
             <InputErrors :errors="form.errors?.password" />
-        </div>
+        </form>
 
         <template #footer>
             <Button
@@ -71,10 +78,11 @@ const deleteUser = () => {
                 @click="visible = false"
             />
             <Button
+                :form="formId"
                 :loading="form.processing"
                 label="Delete account"
                 severity="danger"
-                @click="deleteUser"
+                type="submit"
             />
         </template>
     </Dialog>

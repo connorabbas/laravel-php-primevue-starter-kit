@@ -15,7 +15,7 @@ export function useAppLayout() {
             label: 'Home',
             lucideIcon: House,
             route: '/',
-            active: currentRoute.value == 'welcome',
+            active: currentRoute.value === 'index',
         },
         {
             key: 'dashboard',
