@@ -1,88 +1,75 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Tests\TestCase;
+use Inertia\Testing\AssertableInertia;
 
-class PasswordResetTest extends TestCase
-{
-    use RefreshDatabase;
+pest()->use(RefreshDatabase::class);
 
-    public function test_reset_password_link_screen_can_be_rendered(): void
-    {
-        $response = $this->get('/forgot-password');
+test('reset password link screen can be rendered', function (): void {
+    $response = $this->get('/forgot-password');
 
-        $response->assertStatus(200);
-    }
+    $response->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('auth/ForgotPassword'));
+});
 
-    public function test_reset_password_link_can_be_requested(): void
-    {
-        Notification::fake();
+test('reset password link can be requested', function (): void {
+    Notification::fake();
 
-        $user = User::factory()->create();
+    $user = User::factory()->create();
 
-        $response = $this->from(route('password.request'))
-            ->post(route('password.email'), ['email' => $user->email]);
+    $response = $this->from(route('password.request'))
+        ->post(route('password.email'), ['email' => $user->email]);
 
-        $response->assertRedirect(route('password.request'))
-            ->assertInertiaFlash('success_message', __('passwords.sent'));
-        Notification::assertSentTo($user, ResetPassword::class);
-    }
+    $response->assertRedirect(route('password.request'))
+        ->assertInertiaFlash('success_message', __('passwords.sent'));
+    Notification::assertSentTo($user, ResetPassword::class);
+});
 
-    public function test_reset_password_screen_can_be_rendered(): void
-    {
-        Notification::fake();
+test('reset password screen can be rendered', function (): void {
+    $token = 'sample-token';
+    $email = 'user@example.com';
 
-        $user = User::factory()->create();
+    $this->get(route('password.reset', ['token' => $token, 'email' => $email]))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('auth/ResetPassword')
+            ->where('token', $token)
+            ->where('email', $email));
+});
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+test('password can be reset with valid token', function (): void {
+    Notification::fake();
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-            $response = $this->get('/reset-password/' . $notification->token);
+    $user = User::factory()->create();
 
-            $response->assertStatus(200);
+    $this->post('/forgot-password', ['email' => $user->email]);
 
-            return true;
-        });
-    }
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->post('/reset-password', [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
 
-    public function test_password_can_be_reset_with_valid_token(): void
-    {
-        Notification::fake();
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('login'))
+            ->assertInertiaFlash('success_message', __('passwords.reset'));
 
-        $user = User::factory()->create();
+        return true;
+    });
+});
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+test('invalid password reset link request does not flash success', function (): void {
+    Notification::fake();
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
-            $response = $this->post('/reset-password', [
-                'token' => $notification->token,
-                'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
-            ]);
+    $response = $this->from(route('password.request'))
+        ->post(route('password.email'), ['email' => 'not-an-email']);
 
-            $response
-                ->assertSessionHasNoErrors()
-                ->assertRedirect(route('login'))
-                ->assertInertiaFlash('success_message', __('passwords.reset'));
-
-            return true;
-        });
-    }
-
-    public function test_invalid_password_reset_link_request_does_not_flash_success(): void
-    {
-        Notification::fake();
-
-        $response = $this->from(route('password.request'))
-            ->post(route('password.email'), ['email' => 'not-an-email']);
-
-        $response->assertSessionHasErrors('email')->assertInertiaFlashMissing('success_message');
-        Notification::assertNothingSent();
-    }
-}
+    $response->assertSessionHasErrors('email')->assertInertiaFlashMissing('success_message');
+    Notification::assertNothingSent();
+});
