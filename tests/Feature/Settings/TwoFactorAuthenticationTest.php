@@ -1,120 +1,196 @@
 <?php
 
-namespace Tests\Feature\Settings;
-
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
+use Laravel\Fortify\Features;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
 
-class TwoFactorAuthenticationTest extends TestCase
-{
-    use RefreshDatabase;
+pest()->use(RefreshDatabase::class);
 
-    public function test_two_factor_settings_page_is_displayed(): void
-    {
-        $user = User::factory()->create();
+test('two-factor settings show no setup data when disabled', function (): void {
+    $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->get('/settings/two-factor');
+    $response = $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->get('/settings/two-factor');
 
-        $response->assertOk();
-    }
+    $response->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/TwoFactor')
+            ->where('requiresConfirmation', true)
+            ->where('twoFactorEnabled', false)
+            ->where('isConfirming', false)
+            ->where('setupKey', null)
+            ->where('qrCode', null)
+            ->where('recoveryCodes', []));
+});
 
-    public function test_user_can_enable_two_factor_authentication(): void
-    {
-        $user = User::factory()->create();
+test('user can enable two factor authentication', function (): void {
+    $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->post(route('two-factor.enable'));
+    $response = $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'));
 
-        $response->assertSessionHasNoErrors();
+    $response->assertSessionHasNoErrors()
+        ->assertInertiaFlashMissing('success_toast');
 
-        $user->refresh();
+    $user->refresh();
 
-        $this->assertNotNull($user->two_factor_secret);
-        $this->assertNotNull($user->two_factor_recovery_codes);
-        $this->assertNull($user->two_factor_confirmed_at);
-    }
+    $this->assertNotNull($user->two_factor_secret);
+    $this->assertNotNull($user->two_factor_recovery_codes);
+    $this->assertNull($user->two_factor_confirmed_at);
+});
 
-    public function test_user_can_confirm_two_factor_authentication(): void
-    {
-        $user = User::factory()->create();
+test('user can confirm two factor authentication', function (): void {
+    $user = User::factory()->create();
 
-        $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->post(route('two-factor.enable'));
+    $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'));
 
-        $user->refresh();
+    $user->refresh();
 
-        $otpCode = app(Google2FA::class)
-            ->getCurrentOtp(decrypt($user->two_factor_secret));
+    $otpCode = app(Google2FA::class)
+        ->getCurrentOtp(decrypt($user->two_factor_secret));
 
-        $response = $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->post(route('two-factor.confirm'), [
-                'code' => $otpCode,
-            ]);
+    $response = $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.confirm'), [
+            'code' => $otpCode,
+        ]);
 
-        $response->assertSessionHasNoErrors()
-            ->assertInertiaFlash('success_toast', 'Two-factor authentication is now active');
+    $response->assertSessionHasNoErrors()
+        ->assertInertiaFlash('success_toast', 'Two-factor authentication is now active');
 
-        $user->refresh();
+    $user->refresh();
 
-        $this->assertNotNull($user->two_factor_confirmed_at);
-        $this->assertTrue($user->hasEnabledTwoFactorAuthentication());
-    }
+    $this->assertNotNull($user->two_factor_confirmed_at);
+    $this->assertTrue($user->hasEnabledTwoFactorAuthentication());
 
-    public function test_user_can_disable_two_factor_authentication(): void
-    {
-        $user = User::factory()->create();
+    $this->get(route('two-factor.show'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/TwoFactor')
+            ->where('twoFactorEnabled', true)
+            ->where('isConfirming', false));
+});
 
-        $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->post(route('two-factor.enable'));
+test('an invalid two-factor code leaves setup pending and shares a string error', function (): void {
+    $user = User::factory()->create();
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'))
+        ->assertSessionHasNoErrors();
 
-        $response = $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->delete(route('two-factor.disable'));
+    $message = 'The provided two factor authentication code was invalid.';
 
-        $response->assertSessionHasNoErrors();
+    $this->from(route('two-factor.show'))
+        ->post(route('two-factor.confirm'), ['code' => 'invalid'], ['X-Inertia' => 'true'])
+        ->assertRedirectToRoute('two-factor.show')
+        ->assertSessionHasErrors(['code' => $message], errorBag: 'confirmTwoFactorAuthentication')
+        ->assertInertiaFlashMissing('success_toast');
 
-        $user->refresh();
+    $this->get(route('two-factor.show'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('errors.confirmTwoFactorAuthentication.code', $message));
 
-        $this->assertNull($user->two_factor_secret);
-        $this->assertNull($user->two_factor_recovery_codes);
-        $this->assertNull($user->two_factor_confirmed_at);
-    }
+    expect($user->refresh()->two_factor_confirmed_at)->toBeNull();
+});
 
-    public function test_user_can_regenerate_recovery_codes(): void
-    {
-        $user = User::factory()->create();
+test('user can disable two factor authentication', function (): void {
+    $user = User::factory()->create();
 
-        $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->post(route('two-factor.enable'));
+    $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'));
 
-        $user->refresh();
-        $initialRecoveryCodes = $user->recoveryCodes();
+    $response = $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->delete(route('two-factor.disable'));
 
-        $response = $this
-            ->actingAs($user)
-            ->withSession(['auth.password_confirmed_at' => time()])
-            ->post(route('two-factor.regenerate-recovery-codes'));
+    $response->assertSessionHasNoErrors()
+        ->assertInertiaFlash('success_toast', 'Two-factor authentication has been disabled.');
 
-        $response->assertSessionHasNoErrors();
+    $user->refresh();
 
-        $user->refresh();
+    $this->assertNull($user->two_factor_secret);
+    $this->assertNull($user->two_factor_recovery_codes);
+    $this->assertNull($user->two_factor_confirmed_at);
+});
 
-        $this->assertNotEquals($initialRecoveryCodes, $user->recoveryCodes());
-    }
-}
+test('pending two factor setup can be resumed', function (): void {
+    $user = User::factory()->create();
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'));
+
+    $response = $this->get(route('two-factor.show'));
+
+    $response->assertOk()->assertInertia(
+        fn (AssertableInertia $page) => $page
+            ->component('settings/TwoFactor')
+            ->where('twoFactorEnabled', false)
+            ->where('isConfirming', true)
+            ->whereType('setupKey', 'string')
+            ->whereType('qrCode', 'string')
+    );
+});
+
+test('two factor enable flashes success when confirmation is disabled', function (): void {
+    Features::twoFactorAuthentication(['confirm' => false, 'confirmPassword' => true]);
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'));
+
+    $response->assertSessionHasNoErrors()
+        ->assertInertiaFlash('success_toast', 'Two-factor authentication has been enabled.');
+    $this->assertTrue($user->refresh()->hasEnabledTwoFactorAuthentication());
+});
+
+test('user can regenerate recovery codes', function (): void {
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'));
+
+    $user->refresh();
+    $initialRecoveryCodes = $user->recoveryCodes();
+
+    $response = $this
+        ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.regenerate-recovery-codes'));
+
+    $response->assertSessionHasNoErrors();
+
+    $user->refresh();
+
+    expect($user->recoveryCodes())->not->toBe($initialRecoveryCodes);
+});
+
+test('the recovery-code endpoint returns the current codes after password confirmation', function (): void {
+    $user = User::factory()->create();
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'))
+        ->assertSessionHasNoErrors();
+
+    $codes = $user->refresh()->recoveryCodes();
+    expect($codes)->not->toBeEmpty();
+
+    $this->getJson(route('two-factor.recovery-codes'))
+        ->assertOk()
+        ->assertExactJson($codes);
+});

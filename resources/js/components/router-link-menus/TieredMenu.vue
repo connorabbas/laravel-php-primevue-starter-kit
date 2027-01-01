@@ -7,11 +7,11 @@ import type { MenuItem } from '@/types'
 import { ptViewMerge } from '@/utils'
 
 interface ExtendedTieredMenuProps extends Omit<TieredMenuProps, 'model'> {
-    model?: MenuItem[] | undefined;
+    model?: MenuItem[] | undefined
 }
 const componentProps = defineProps<ExtendedTieredMenuProps>()
 
-type TieredMenuType = InstanceType<typeof TieredMenu>;
+type TieredMenuType = InstanceType<typeof TieredMenu>
 const childRef = useTemplateRef<TieredMenuType>('child-ref')
 
 defineExpose({ $el: childRef })

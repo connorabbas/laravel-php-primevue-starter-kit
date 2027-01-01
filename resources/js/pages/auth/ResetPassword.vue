@@ -7,11 +7,11 @@ import InputText from 'primevue/inputtext'
 import { route } from '@/utils/route'
 
 const props = defineProps<{
-    email: string,
-    token: string,
+    email: string
+    token: string
 }>()
 
-type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement };
+type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement }
 const emailInput = useTemplateRef<InputTextType>('email-input')
 
 const resetPwForm = useForm({
@@ -40,15 +40,11 @@ onMounted(() => {
         description="Choose a new password to restore access to your account securely."
     >
         <template #title>
-            <div class="text-center">
-                Reset password
-            </div>
+            <div class="text-center">Reset password</div>
         </template>
 
         <template #subtitle>
-            <div class="text-center">
-                Please enter your new password below
-            </div>
+            <div class="text-center">Please enter your new password below</div>
         </template>
 
         <form

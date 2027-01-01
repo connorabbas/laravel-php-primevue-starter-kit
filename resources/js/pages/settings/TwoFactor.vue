@@ -10,7 +10,6 @@ import InputErrors from '@/components/InputErrors.vue'
 import { route } from '@/utils/route'
 
 const props = defineProps<{
-    status?: string
     twoFactorEnabled: boolean
     requiresConfirmation: boolean
     isConfirming: boolean
@@ -19,10 +18,7 @@ const props = defineProps<{
     recoveryCodes: string[]
 }>()
 
-const breadcrumbs = [
-    { label: 'Dashboard', route: route('dashboard') },
-    { label: 'Two-factor authentication' },
-]
+const breadcrumbs = [{ label: 'Dashboard', route: route('dashboard') }, { label: 'Two-factor authentication' }]
 
 const toast = useToast()
 const setupModalOpen = ref(false)
@@ -37,24 +33,6 @@ const confirmTwoFactorForm = useForm({
 })
 
 const isSetupCodeComplete = computed(() => confirmationCode.value.length === 6)
-
-const statusMessage = computed(() => {
-    if (props.status === 'two-factor-authentication-enabled') {
-        return props.twoFactorEnabled
-            ? 'Two-factor authentication has been enabled.'
-            : 'Please finish configuring two-factor authentication below.'
-    }
-
-    if (props.status === 'two-factor-authentication-confirmed' && props.twoFactorEnabled) {
-        return 'Two-factor authentication is now confirmed and active.'
-    }
-
-    if (props.status === 'two-factor-authentication-disabled' && !props.twoFactorEnabled) {
-        return 'Two-factor authentication has been disabled.'
-    }
-
-    return null
-})
 
 const resetConfirmationState = () => {
     confirmationCode.value = ''
@@ -130,9 +108,7 @@ const copySetupKey = async () => {
                     pt:body:class="max-w-2xl space-y-4"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Two-factor authentication
-                    </template>
+                    <template #title> Two-factor authentication </template>
                     <template #subtitle>
                         Add an extra layer of account security with one-time verification codes
                     </template>
@@ -141,25 +117,19 @@ const copySetupKey = async () => {
                             <div class="flex flex-wrap items-center gap-2">
                                 <Tag
                                     :severity="twoFactorEnabled ? 'success' : 'warn'"
-                                    :value="twoFactorEnabled ? 'Enabled' : isConfirming ? 'Setup in progress' : 'Disabled'"
+                                    :value="
+                                        twoFactorEnabled ? 'Enabled' : isConfirming ? 'Setup in progress' : 'Disabled'
+                                    "
                                 />
                             </div>
-
-                            <Message
-                                v-if="statusMessage"
-                                severity="success"
-                                :closable="false"
-                            >
-                                {{ statusMessage }}
-                            </Message>
 
                             <p class="text-sm text-muted-color">
                                 {{
                                     twoFactorEnabled
                                         ? 'Your account currently requires a one-time code when signing in.'
                                         : isConfirming
-                                            ? 'Finish setup in the modal by entering the 6-digit code from your authenticator app.'
-                                            : 'Enable two-factor authentication to require a 6-digit code at login.'
+                                          ? 'Finish setup in the modal by entering the 6-digit code from your authenticator app.'
+                                          : 'Enable two-factor authentication to require a 6-digit code at login.'
                                 }}
                             </p>
 
@@ -180,9 +150,17 @@ const copySetupKey = async () => {
                                 />
 
                                 <Button
-                                    v-if="twoFactorEnabled"
+                                    v-if="twoFactorEnabled && !requiresConfirmation"
+                                    label="View setup details"
+                                    severity="secondary"
+                                    variant="outlined"
+                                    @click="setupModalOpen = true"
+                                />
+
+                                <Button
+                                    v-if="twoFactorEnabled || isConfirming"
                                     :loading="disableTwoFactorForm.processing"
-                                    label="Disable two-factor"
+                                    :label="isConfirming ? 'Cancel setup' : 'Disable two-factor'"
                                     severity="danger"
                                     variant="outlined"
                                     @click="disableTwoFactor"
@@ -197,19 +175,20 @@ const copySetupKey = async () => {
                     pt:body:class="max-w-2xl space-y-4"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Recovery codes
-                    </template>
+                    <template #title> Recovery codes </template>
                     <template #subtitle>
                         Store these backup codes somewhere secure in case you lose access to your authenticator app
                     </template>
                     <template #content>
-                        <div class="grid gap-2 [border-radius:var(--p-card-border-radius)] border dynamic-border p-4 sm:grid-cols-2">
+                        <div
+                            class="grid gap-2 [border-radius:var(--p-card-border-radius)] border dynamic-border p-4 sm:grid-cols-2"
+                        >
                             <code
                                 v-for="code in recoveryCodes"
                                 :key="code"
                                 class="text-sm"
-                            >{{ code }}</code>
+                                >{{ code }}</code
+                            >
                         </div>
 
                         <Button
@@ -225,7 +204,7 @@ const copySetupKey = async () => {
             </div>
 
             <Dialog
-                v-if="isConfirming"
+                v-if="isConfirming || (twoFactorEnabled && !requiresConfirmation)"
                 v-model:visible="setupModalOpen"
                 class="w-full max-w-xl"
                 header="Enable Two-Factor Authentication"
@@ -235,8 +214,7 @@ const copySetupKey = async () => {
             >
                 <div class="space-y-6">
                     <p class="text-sm text-muted-color">
-                        To finish enabling two-factor authentication, scan the QR code or enter the setup code in your
-                        authenticator app.
+                        Scan the QR code or enter the setup key in your authenticator app.
                     </p>
 
                     <div

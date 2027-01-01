@@ -4,25 +4,23 @@
     "dockerComposeFile": [
         "../docker-compose.dev.yml"
     ],
+    "initializeCommand": ["bash", "${localWorkspaceFolder}/.devcontainer/initializeCommand.sh"],
+    "onCreateCommand": ["/bin/bash", "${containerWorkspaceFolder}/.devcontainer/onCreateCommand.sh"],
     "service": "laravel",
     "workspaceFolder": "/var/www/html",
-    "mounts": [
-        "type=bind,source=/home/${localEnv:USER}/.ssh,target=/home/sail/.ssh,readonly",
-        "type=bind,source=/home/${localEnv:USER}/.gitconfig,target=/home/sail/.gitconfig,readonly"
-    ],
     "customizations": {
         "vscode": {
             "extensions": [
                 "DEVSENSE.phptools-vscode",
                 "MehediDracula.php-namespace-resolver",
+                "xdebug.php-debug",
                 "laravel.vscode-laravel",
                 "Vue.volar",
                 "hollowtree.vue-snippets",
-                "dbaeumer.vscode-eslint",
+                "VoidZero.vite-plus-extension-pack",
                 "EditorConfig.EditorConfig",
                 "bradlc.vscode-tailwindcss",
                 "eamodio.gitlens",
-                "esbenp.prettier-vscode",
                 "mikestead.dotenv",
                 "streetsidesoftware.code-spell-checker",
                 "shd101wyy.markdown-preview-enhanced",
@@ -30,19 +28,29 @@
                 "pmneo.tsimporter"
             ],
             "settings": {
-                "html.format.wrapAttributes": "force-expand-multiline",
+                "remote.autoForwardPorts": false,
+                "js/ts.tsdk.path": "node_modules/typescript/lib",
+                "editor.linkedEditing": true,
                 "js/ts.preferences.quoteStyle": "single",
                 "js/ts.format.semicolons": "remove",
+                "oxc.disableNestedConfig": true,
+                "oxc.fmt.disableNestedConfig": true,
+                "[javascript]": {
+                    "editor.defaultFormatter": "oxc.oxc-vscode",
+                    "editor.formatOnSave": true
+                },
+                "[typescript]": {
+                    "editor.defaultFormatter": "oxc.oxc-vscode",
+                    "editor.formatOnSave": true
+                },
                 "[vue]": {
-                    "editor.defaultFormatter": "Vue.volar",
+                    "editor.defaultFormatter": "oxc.oxc-vscode",
+                    "editor.formatOnSave": true,
                     "editor.tabSize": 4
                 }
             }
         }
     },
-    "remoteUser": "sail",
-    "postCreateCommand": "chown -R 1000:1000 /var/www/html 2>/dev/null || true"
-    // "forwardPorts": [],
-    // "runServices": [],
-    // "shutdownAction": "none",
+    "remoteUser": "www-data",
+    "shutdownAction": "none"
 }

@@ -15,7 +15,7 @@ export function useAppLayout() {
             label: 'Home',
             lucideIcon: House,
             route: '/',
-            active: currentRoute.value == 'welcome',
+            active: currentRoute.value === 'index',
         },
         {
             key: 'dashboard',
@@ -31,8 +31,8 @@ export function useAppLayout() {
             items: [
                 {
                     key: 'resources-laravel',
-                    label: 'Laravel Docs',
-                    url: 'https://laravel.com/docs/master',
+                    label: 'Laravel PHP Docs',
+                    url: 'https://laravel.com/php/docs/master',
                     target: '_blank',
                     lucideIcon: ExternalLink,
                 },
@@ -79,9 +79,13 @@ export function useAppLayout() {
         menuItems.value.forEach(hasActiveChild)
         expandedKeys.value = keys
     }
-    watch(currentRoute, () => {
-        updateExpandedKeys()
-    }, { immediate: true })
+    watch(
+        currentRoute,
+        () => {
+            updateExpandedKeys()
+        },
+        { immediate: true },
+    )
 
     const logoutForm = useForm({})
     const logout = () => {
@@ -94,7 +98,7 @@ export function useAppLayout() {
             lucideIcon: Settings,
         },
         {
-            separator: true
+            separator: true,
         },
         {
             label: 'Log out',

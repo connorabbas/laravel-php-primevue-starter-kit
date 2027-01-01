@@ -7,15 +7,15 @@ import type { MenuItem } from '@/types'
 import { ptViewMerge } from '@/utils'
 
 interface ExtendedBreadcrumbProps extends Omit<BreadcrumbProps, 'model'> {
-    model?: MenuItem[] | undefined;
+    model?: MenuItem[] | undefined
 }
 const componentProps = defineProps<ExtendedBreadcrumbProps>()
 
 const defaultPt = ref<BreadcrumbPassThroughOptions>({
-    root: 'p-0 bg-transparent'
+    root: 'p-0 bg-transparent',
 })
 
-type BreadcrumbType = InstanceType<typeof Breadcrumb>;
+type BreadcrumbType = InstanceType<typeof Breadcrumb>
 const childRef = useTemplateRef<BreadcrumbType>('child-ref')
 defineExpose({ $el: childRef })
 </script>

@@ -12,6 +12,7 @@ class ErrorToastResponseData extends Data
         public int $status,
         public string $errorSummary,
         public string $errorDetail,
+        public string $errorIcon,
     ) {
     }
 }

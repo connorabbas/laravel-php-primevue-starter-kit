@@ -7,7 +7,7 @@ import type { MenuItem } from '@/types'
 import { ptViewMerge } from '@/utils'
 
 interface ExtendedPanelMenuProps extends Omit<PanelMenuProps, 'model'> {
-    model?: MenuItem[] | undefined;
+    model?: MenuItem[] | undefined
 }
 const componentProps = defineProps<ExtendedPanelMenuProps>()
 
@@ -18,7 +18,7 @@ const defaultPt: PanelMenuPassThroughOptions = {
     itemContent: 'gap-1',
 }
 
-type PanelMenuType = InstanceType<typeof PanelMenu>;
+type PanelMenuType = InstanceType<typeof PanelMenu>
 const childRef = useTemplateRef<PanelMenuType>('child-ref')
 defineExpose({ $el: childRef })
 </script>

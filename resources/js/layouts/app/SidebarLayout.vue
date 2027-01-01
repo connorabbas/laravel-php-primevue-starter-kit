@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3'
-import {
-    ChevronsUpDown,
-    Menu as MenuIcon,
-    PanelLeftClose,
-    PanelLeftOpen
-} from '@lucide/vue'
+import { ChevronsUpDown, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
 import { useAppLayout } from '@/composables/useAppLayout'
 import { useSsrStorage } from '@/composables/useSsrStorage'
 import ClientOnly from '@/components/ClientOnly.vue'
@@ -17,19 +12,17 @@ import PanelMenu from '@/components/router-link-menus/PanelMenu.vue'
 import Breadcrumb from '@/components/router-link-menus/Breadcrumb.vue'
 import { MenuItem } from '@/types'
 
-const props = withDefaults(defineProps<{
-    breadcrumbs?: MenuItem[],
-}>(), {
-    breadcrumbs: () => [],
-})
+const props = withDefaults(
+    defineProps<{
+        breadcrumbs?: MenuItem[]
+    }>(),
+    {
+        breadcrumbs: () => [],
+    },
+)
 
 const page = usePage()
-const {
-    mobileMenuOpen,
-    menuItems,
-    expandedKeys,
-    userMenuItems,
-} = useAppLayout()
+const { mobileMenuOpen, menuItems, expandedKeys, userMenuItems } = useAppLayout()
 
 const sidebarOpen = useSsrStorage('desktop-sidebar-open', true)
 const toggleSidebar = () => {
@@ -67,7 +60,11 @@ const toggleSidebar = () => {
                     </template>
                 </Drawer>
                 <ScrollTop
-                    :buttonProps="{ class: 'fixed! right-4! bottom-4! md:right-8! md:bottom-8! z-[1000]!', rounded: true, raised: true }"
+                    :buttonProps="{
+                        class: 'fixed! right-4! bottom-4! md:right-8! md:bottom-8! z-[1000]!',
+                        rounded: true,
+                        raised: true,
+                    }"
                 />
             </Teleport>
         </ClientOnly>
@@ -137,8 +134,6 @@ const toggleSidebar = () => {
                     vertical
                     fluid
                 >
-                    <FlashMessages />
-
                     <div class="flex gap-4 items-center">
                         <Button
                             v-tooltip.right="`${sidebarOpen ? 'Collapse' : 'Expand'} Sidebar`"
@@ -157,6 +152,8 @@ const toggleSidebar = () => {
                             :model="props.breadcrumbs"
                         />
                     </div>
+
+                    <FlashMessages />
 
                     <!-- Page Content -->
                     <slot />

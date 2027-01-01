@@ -3,7 +3,8 @@ import '../css/tailwind.css'
 
 import { createInertiaApp } from '@inertiajs/vue3'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
-import { createSSRApp, DefineComponent, h } from 'vue'
+import { createApp, createSSRApp, h } from 'vue'
+import type { DefineComponent } from 'vue'
 
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
@@ -15,21 +16,25 @@ import AppRoot from '@/components/AppRoot.vue'
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel'
 
-createInertiaApp({
+void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) =>
-        resolvePageComponent(
-            `./pages/${name}.vue`,
-            import.meta.glob<DefineComponent>('./pages/**/*.vue'),
-        ),
+        resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
         // Site light/dark mode
         const colorMode = useSiteColorMode({ emitAuto: true })
 
-        createSSRApp({
-            render: () => h(AppRoot, {}, {
-                default: () => h(App, props)
-            })
+        const createVueApp = el.hasChildNodes() ? createSSRApp : createApp
+
+        createVueApp({
+            render: () =>
+                h(
+                    AppRoot,
+                    {},
+                    {
+                        default: () => h(App, props),
+                    },
+                ),
         })
             .use(plugin)
             .use(PrimeVue, {
@@ -47,11 +52,11 @@ createInertiaApp({
             })
             .use(ToastService)
             .provide('colorMode', colorMode)
-            .mount(el);
+            .mount(el)
 
         // #app content set to hidden by default
         // reduces jumpy initial render from SSR content (unstyled PrimeVue components)
-        (el as HTMLElement).style.visibility = 'visible'
+        ;(el as HTMLElement).style.visibility = 'visible'
     },
     progress: {
         color: 'var(--p-primary-500)',

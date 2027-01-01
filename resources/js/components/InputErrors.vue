@@ -1,22 +1,16 @@
 <script setup lang="ts">
 defineProps<{
-    errors?: string[]
+    errors?: string
 }>()
 </script>
 
 <template>
-    <div
+    <Message
         v-if="errors"
-        class="space-y-1"
+        severity="error"
+        variant="simple"
+        size="small"
     >
-        <Message
-            v-for="(errorMessage, index) in errors"
-            :key="index"
-            severity="error"
-            variant="simple"
-            size="small"
-        >
-            {{ errorMessage }}
-        </Message>
-    </div>
+        {{ errors }}
+    </Message>
 </template>

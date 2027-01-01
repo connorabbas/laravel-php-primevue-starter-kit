@@ -1,64 +1,87 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
-use ReflectionClass;
-use Tests\TestCase;
+use Inertia\Testing\AssertableInertia;
 
-class EmailVerificationTest extends TestCase
-{
-    use RefreshDatabase;
+pest()->use(RefreshDatabase::class);
 
-    public function test_email_verification_screen_can_be_rendered(): void
-    {
-        $user = User::factory()->unverified()->create();
+test('email verification screen can be rendered', function (): void {
+    $user = User::factory()->unverified()->create();
 
-        $response = $this->actingAs($user)->get('/verify-email');
+    $response = $this->actingAs($user)->get(route('verification.notice'));
 
-        $response->assertStatus(200);
-    }
+    $response->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('auth/VerifyEmail'));
+});
 
-    public function test_email_can_be_verified(): void
-    {
-        $user = User::factory()->unverified()->create();
-        $userRef = new ReflectionClass(User::class);
-        if (!$userRef->implementsInterface(MustVerifyEmail::class)) {
-            $this->markTestSkipped('User email verification is not enabled, skipping test.');
-        }
+test('resending a verification link flashes an inline message', function (): void {
+    $user = User::factory()->unverified()->create();
+    Notification::fake();
 
-        Event::fake();
+    $response = $this->actingAs($user)
+        ->from(route('verification.notice'))
+        ->post(route('verification.send'));
 
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
+    $response->assertRedirect(route('verification.notice'))
+        ->assertInertiaFlash('success_message', 'A new verification link has been sent to your email address.');
+    Notification::assertSentTo($user, VerifyEmail::class);
+});
 
-        $response = $this->actingAs($user)->get($verificationUrl);
+test('json verification response does not flash a message', function (): void {
+    $user = User::factory()->unverified()->create();
+    Notification::fake();
 
-        Event::assertDispatched(Verified::class);
-        $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $response->assertRedirect(route('dashboard', absolute: false) . '?verified=1');
-    }
+    $response = $this->actingAs($user)->postJson(route('verification.send'));
 
-    public function test_email_is_not_verified_with_invalid_hash(): void
-    {
-        $user = User::factory()->unverified()->create();
+    $response->assertAccepted()->assertInertiaFlashMissing('success_message');
+    Notification::assertSentTo($user, VerifyEmail::class);
+});
 
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1('wrong-email')]
-        );
+test('email can be verified', function (): void {
+    $user = User::factory()->unverified()->create();
+    Event::fake([Verified::class]);
 
-        $this->actingAs($user)->get($verificationUrl);
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $user->id, 'hash' => sha1($user->email)]
+    );
 
-        $this->assertFalse($user->fresh()->hasVerifiedEmail());
-    }
-}
+    $response = $this->actingAs($user)->get($verificationUrl);
+
+    Event::assertDispatched(Verified::class);
+    $this->assertTrue($user->fresh()->hasVerifiedEmail());
+    $response->assertRedirect(route('dashboard', absolute: false) . '?verified=1');
+});
+
+test('email is not verified with invalid hash', function (): void {
+    $user = User::factory()->unverified()->create();
+
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $user->id, 'hash' => sha1('wrong-email')]
+    );
+
+    $this->actingAs($user)->get($verificationUrl)->assertForbidden();
+
+    $this->assertFalse($user->fresh()->hasVerifiedEmail());
+});
+
+test('already verified users are redirected without another notification or flash', function (): void {
+    $user = User::factory()->create();
+    Notification::fake();
+
+    $this->actingAs($user)
+        ->post(route('verification.send'))
+        ->assertRedirectToRoute('dashboard')
+        ->assertInertiaFlashMissing('success_message');
+
+    Notification::assertNothingSent();
+});

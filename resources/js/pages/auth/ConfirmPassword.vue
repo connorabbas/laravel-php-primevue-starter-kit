@@ -9,7 +9,7 @@ const form = useForm({
 })
 
 const submit = () => {
-    form.post(route('password.confirm'), {
+    form.post(route('password.confirm.store'), {
         onFinish: () => {
             form.reset()
         },
@@ -23,9 +23,7 @@ const submit = () => {
         description="Confirm your password to continue to this protected area of the application."
     >
         <template #title>
-            <div class="text-center">
-                Confirm your password
-            </div>
+            <div class="text-center">Confirm your password</div>
         </template>
 
         <template #subtitle>

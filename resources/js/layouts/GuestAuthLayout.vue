@@ -5,12 +5,15 @@ import ApplicationLogo from '@/components/ApplicationLogo.vue'
 import Container from '@/components/Container.vue'
 import FlashMessages from '@/components/FlashMessages.vue'
 
-const props = withDefaults(defineProps<{
-    title: string,
-    description?: string,
-}>(), {
-    description: 'Access authentication and account recovery pages for this Laravel and PrimeVue starter kit.',
-})
+const props = withDefaults(
+    defineProps<{
+        title: string
+        description?: string
+    }>(),
+    {
+        description: 'Access authentication and account recovery pages for this Laravel and PrimeVue starter kit.',
+    },
+)
 </script>
 
 <template>
@@ -28,12 +31,6 @@ const props = withDefaults(defineProps<{
             </InertiaLink>
         </div>
         <FlashMessages class="w-full sm:max-w-lg" />
-        <div
-            v-if="$slots.message"
-            class="w-full sm:max-w-lg mb-6"
-        >
-            <slot name="message" />
-        </div>
         <div class="w-full sm:max-w-lg">
             <Card
                 pt:caption:class="space-y-2"

@@ -27,6 +27,10 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+/.agents
+/.claude
+/.devcontainer/dc.env
+/.opencode/opencode.jsonc
 
 components.d.ts
 *.tsbuildinfo

@@ -7,12 +7,9 @@ import SettingsLayout from '@/layouts/UserSettingsLayout.vue'
 import InputErrors from '@/components/InputErrors.vue'
 import { route } from '@/utils/route'
 
-const breadcrumbs = [
-    { label: 'Dashboard', route: route('dashboard') },
-    { label: 'Password settings' },
-]
+const breadcrumbs = [{ label: 'Dashboard', route: route('dashboard') }, { label: 'Password settings' }]
 
-type PasswordInputType = InstanceType<typeof Password> & { $el: HTMLElement };
+type PasswordInputType = InstanceType<typeof Password> & { $el: HTMLElement }
 const currentPasswordInput = useTemplateRef<PasswordInputType>('current-password-input')
 const newPasswordInput = useTemplateRef<PasswordInputType>('new-password-input')
 
@@ -23,7 +20,7 @@ const updatePasswordForm = useForm({
 })
 
 const updatePassword = () => {
-    updatePasswordForm.put(route('user-password.update'), {
+    updatePasswordForm.put(route('settings.password.update'), {
         preserveScroll: true,
         onSuccess: () => {
             updatePasswordForm.reset()
@@ -59,12 +56,8 @@ const updatePassword = () => {
                 pt:body:class="max-w-2xl space-y-3"
                 pt:caption:class="space-y-1"
             >
-                <template #title>
-                    Update password
-                </template>
-                <template #subtitle>
-                    Ensure your account is using a long, random password to stay secure
-                </template>
+                <template #title> Update password </template>
+                <template #subtitle> Ensure your account is using a long, random password to stay secure </template>
                 <template #content>
                     <form
                         class="space-y-6"

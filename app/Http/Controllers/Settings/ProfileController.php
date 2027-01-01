@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\Settings\ProfileDeleteRequest;
+use App\Http\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,55 +14,44 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    /**
-     * Show the user's profile settings page.
-     */
     public function edit(Request $request): Response
     {
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
-            'status' => session('status'),
         ]);
     }
 
-    /**
-     * Update the user's profile information.
-     */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $user = $request->user();
+        $user = $request->authenticatedUser();
 
-        $user?->fill($request->validated());
+        $user->fill($request->validated());
 
-        if ($user && $user->isDirty('email')) {
+        if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
-        $user?->save();
-
-        Inertia::flash('success_toast', 'Profile information has been updated');
-
-        return redirect()->route('profile.edit');
-    }
-
-    /**
-     * Delete the user's profile.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'password' => ['required', 'current_password'],
+        $user->save();
+        Inertia::flash([
+            'success_toast' => __('Profile information has been saved.'),
         ]);
 
-        $user = $request->user();
+        return to_route('profile.edit');
+    }
+
+    public function destroy(ProfileDeleteRequest $request): RedirectResponse
+    {
+        $user = $request->authenticatedUser();
 
         Auth::logout();
 
-        $user?->delete();
+        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('welcome');
+        Inertia::flash('success_message', __('Your account has been deleted.'));
+
+        return to_route('index');
     }
 }

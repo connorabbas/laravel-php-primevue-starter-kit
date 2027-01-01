@@ -3,11 +3,14 @@ import { ref, watchEffect, inject, useId } from 'vue'
 import { Sun, Moon, Monitor } from '@lucide/vue'
 import type { UseColorModeReturn } from '@vueuse/core'
 
-const props = withDefaults(defineProps<{
-    showLabel?: boolean,
-}>(), {
-    showLabel: true,
-})
+const props = withDefaults(
+    defineProps<{
+        showLabel?: boolean
+    }>(),
+    {
+        showLabel: true,
+    },
+)
 
 const colorMode = inject<UseColorModeReturn>('colorMode')!
 const selectedColorMode = ref(colorMode?.value || 'auto')
@@ -19,7 +22,7 @@ const options = [
     { label: 'System', value: 'auto', icon: Monitor },
 ]
 
-watchEffect(() => colorMode.value = selectedColorMode.value)
+watchEffect(() => (colorMode.value = selectedColorMode.value))
 </script>
 
 <template>

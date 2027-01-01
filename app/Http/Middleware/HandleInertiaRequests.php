@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Data\UserData;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Middleware;
 
@@ -38,12 +37,18 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'colorScheme' => fn () => $request->cookie('colorScheme', 'auto'),
             'currentRouteName' => fn () => $request->route()?->getName(),
             'auth' => [
-                'user' => Auth::check() ? UserData::from($request->user()) : null,
+                'user' => $user ? UserData::from($user) : null,
+            ],
+            'config' => [
+                'appName' => config('app.name'),
+                'timezone' => config('app.timezone'),
             ],
             'queryParams' => Inertia::always($request->query()),
         ];

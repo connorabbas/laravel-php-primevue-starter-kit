@@ -7,7 +7,7 @@ import { usePaginatedData } from './usePaginatedData'
 export function usePaginatedDataTable(
     propDataToFetch: string | string[],
     initialFilters: PrimeVueDataFilters = {},
-    initialRows: number = 20
+    initialRows: number = 20,
 ) {
     const {
         processing,
@@ -37,16 +37,12 @@ export function usePaginatedDataTable(
      * "Override" parent composable function
      * Event-driven filtering rather than reactive state
      */
-    function filter(event: DataTableFilterEvent): void {
+    function filter(event: DataTableFilterEvent): Promise<Page<PageProps>> {
         pagination.value.page = 1
         const newFilters: PrimeVueDataFilters = {}
 
         Object.entries(event.filters).forEach(([key, rawFilter]) => {
-            if (
-                rawFilter &&
-                typeof rawFilter === 'object' &&
-                'matchMode' in rawFilter
-            ) {
+            if (rawFilter && typeof rawFilter === 'object' && 'matchMode' in rawFilter) {
                 newFilters[key] = rawFilter as DataTableFilterMetaData
             }
         })
@@ -54,19 +50,19 @@ export function usePaginatedDataTable(
         filters.value = newFilters
         parseEventFilterValues()
 
-        fetchData({
+        return fetchData({
             onFinish: () => {
                 scrollToTop()
             },
         })
     }
 
-    function sort(event: DataTableSortEvent): void {
+    function sort(event: DataTableSortEvent): Promise<Page<PageProps>> {
         pagination.value.page = 1
         sorting.value.field = event.sortField ? String(event.sortField) : ''
         sorting.value.order = event.sortOrder || 1
 
-        fetchData({
+        return fetchData({
             onFinish: () => {
                 scrollToTop()
             },

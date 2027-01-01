@@ -15,14 +15,14 @@ import { ptViewMerge } from '@/utils'
 
 // Forward the component attributes/props to the Button component
 defineOptions({
-    inheritAttrs: false
+    inheritAttrs: false,
 })
 
 interface Props extends /* @vue-ignore */ ButtonProps {
-    name: string,
-    menuItems: MenuItem[],
-    side?: 'left' | 'right', // leave empty for auto-target (body)
-    label?: string, // already included in ButtonProps, explicity added to work within template logic
+    name: string
+    menuItems: MenuItem[]
+    side?: 'left' | 'right' // leave empty for auto-target (body)
+    label?: string // already included in ButtonProps, explicity added to work within template logic
 }
 const props = withDefaults(defineProps<Props>(), {})
 
@@ -30,7 +30,7 @@ const appendToId = computed(() => {
     return props.name.replace(/[^a-zA-Z0-9]/g, '') + '_append'
 })
 
-type MenuType = InstanceType<typeof Menu>;
+type MenuType = InstanceType<typeof Menu>
 const dropdownMenu = useTemplateRef<MenuType>(props.name)
 const toggleDropdownMenu = (event: Event) => {
     if (dropdownMenu.value) {
@@ -42,14 +42,14 @@ const menuPositionClasses = computed(() => {
     let classes = ''
     if (props?.side) {
         switch (props?.side) {
-        case 'left':
-            classes = 'left-auto! top-0! left-0'
-            break
-        case 'right':
-            classes = 'left-auto! top-0! right-0'
-            break
-        default:
-            break
+            case 'left':
+                classes = 'left-auto! top-0! left-0'
+                break
+            case 'right':
+                classes = 'left-auto! top-0! right-0'
+                break
+            default:
+                break
         }
     }
 
