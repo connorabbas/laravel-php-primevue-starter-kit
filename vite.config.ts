@@ -7,11 +7,11 @@ import Components from 'unplugin-vue-components/vite'
 import { PrimeVueResolver } from '@primevue/auto-import-resolver'
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
     // https://vite.dev/config/#using-environment-variables-in-config
     const env = loadEnv(mode, process.cwd(), '')
     const devPort = env.VITE_APP_PORT ? Number(env.VITE_APP_PORT) : 5173
-    const hostDomain = env.VITE_HOST_DOMAIN || 'localhost'
+    const devServerUrl = env.VITE_DEV_SERVER_URL ? new URL(env.VITE_DEV_SERVER_URL) : undefined
 
     return {
         plugins: [
@@ -49,17 +49,19 @@ export default defineConfig(({ mode }) => {
         ],
         server: {
             port: devPort,
-            host: true,
-            hmr: {
-                host: hostDomain,
-            },
-            cors: true,
+            strictPort: true,
+            host: devServerUrl ? '0.0.0.0' : 'localhost',
+            origin: devServerUrl?.origin,
+            allowedHosts: devServerUrl ? [devServerUrl.hostname] : undefined,
+            cors: devServerUrl ? { origin: env.APP_URL } : undefined,
             watch: {
-                usePolling: true,
+                ignored: ['**/vendor/**', '**/.agents/**', '**/.claude/**', '**/.cursor/**', '**/.junie/**'],
+                usePolling: env.VITE_USE_POLLING === 'true',
             },
         },
         preview: {
             port: devPort,
         },
+        ssr: isSsrBuild ? { noExternal: true } : undefined,
     }
 })
