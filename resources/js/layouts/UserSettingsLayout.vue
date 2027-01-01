@@ -39,12 +39,8 @@ const sidebarNavItems = computed(() => [
 <template>
     <div>
         <PageTitleSection>
-            <template #title>
-                Settings
-            </template>
-            <template #subTitle>
-                Manage your profile and account settings
-            </template>
+            <template #title> Settings </template>
+            <template #subTitle> Manage your profile and account settings </template>
         </PageTitleSection>
 
         <Divider class="my-8" />

@@ -19,10 +19,7 @@ const props = defineProps<{
     recoveryCodes: string[]
 }>()
 
-const breadcrumbs = [
-    { label: 'Dashboard', route: route('dashboard') },
-    { label: 'Two-factor authentication' },
-]
+const breadcrumbs = [{ label: 'Dashboard', route: route('dashboard') }, { label: 'Two-factor authentication' }]
 
 const toast = useToast()
 const setupModalOpen = ref(false)
@@ -130,9 +127,7 @@ const copySetupKey = async () => {
                     pt:body:class="max-w-2xl space-y-4"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Two-factor authentication
-                    </template>
+                    <template #title> Two-factor authentication </template>
                     <template #subtitle>
                         Add an extra layer of account security with one-time verification codes
                     </template>
@@ -141,7 +136,9 @@ const copySetupKey = async () => {
                             <div class="flex flex-wrap items-center gap-2">
                                 <Tag
                                     :severity="twoFactorEnabled ? 'success' : 'warn'"
-                                    :value="twoFactorEnabled ? 'Enabled' : isConfirming ? 'Setup in progress' : 'Disabled'"
+                                    :value="
+                                        twoFactorEnabled ? 'Enabled' : isConfirming ? 'Setup in progress' : 'Disabled'
+                                    "
                                 />
                             </div>
 
@@ -158,8 +155,8 @@ const copySetupKey = async () => {
                                     twoFactorEnabled
                                         ? 'Your account currently requires a one-time code when signing in.'
                                         : isConfirming
-                                            ? 'Finish setup in the modal by entering the 6-digit code from your authenticator app.'
-                                            : 'Enable two-factor authentication to require a 6-digit code at login.'
+                                          ? 'Finish setup in the modal by entering the 6-digit code from your authenticator app.'
+                                          : 'Enable two-factor authentication to require a 6-digit code at login.'
                                 }}
                             </p>
 
@@ -197,19 +194,20 @@ const copySetupKey = async () => {
                     pt:body:class="max-w-2xl space-y-4"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Recovery codes
-                    </template>
+                    <template #title> Recovery codes </template>
                     <template #subtitle>
                         Store these backup codes somewhere secure in case you lose access to your authenticator app
                     </template>
                     <template #content>
-                        <div class="grid gap-2 [border-radius:var(--p-card-border-radius)] border dynamic-border p-4 sm:grid-cols-2">
+                        <div
+                            class="grid gap-2 [border-radius:var(--p-card-border-radius)] border dynamic-border p-4 sm:grid-cols-2"
+                        >
                             <code
                                 v-for="code in recoveryCodes"
                                 :key="code"
                                 class="text-sm"
-                            >{{ code }}</code>
+                                >{{ code }}</code
+                            >
                         </div>
 
                         <Button

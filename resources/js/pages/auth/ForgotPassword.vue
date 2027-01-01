@@ -10,7 +10,7 @@ const props = defineProps<{
     status?: string
 }>()
 
-type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement };
+type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement }
 const emailInput = useTemplateRef<InputTextType>('email-input')
 
 const forgotPasswordForm = useForm({
@@ -47,15 +47,11 @@ onMounted(() => {
         </template>
 
         <template #title>
-            <div class="text-center">
-                Forgot password
-            </div>
+            <div class="text-center">Forgot password</div>
         </template>
 
         <template #subtitle>
-            <div class="text-center">
-                Enter your email address to receive a password reset link
-            </div>
+            <div class="text-center">Enter your email address to receive a password reset link</div>
         </template>
 
         <form

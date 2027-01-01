@@ -13,7 +13,7 @@ const registerForm = useForm({
     password_confirmation: '',
 })
 
-type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement };
+type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement }
 const nameInput = useTemplateRef<InputTextType>('name-input')
 
 const submit = () => {
@@ -35,15 +35,11 @@ onMounted(() => {
         description="Create a new account to start using this Laravel and PrimeVue application."
     >
         <template #title>
-            <div class="text-center">
-                Create an account
-            </div>
+            <div class="text-center">Create an account</div>
         </template>
 
         <template #subtitle>
-            <div class="text-center">
-                Enter your details below to create your account
-            </div>
+            <div class="text-center">Enter your details below to create your account</div>
         </template>
 
         <form

@@ -22,10 +22,10 @@ const visibleFlashMessages = computed(() => {
     return flashEntries
         .filter(([key, value]) => {
             return (
-                key.endsWith('_message')
-                && typeof value === 'string'
-                && value.trim() !== ''
-                && !dismissedMessageKeys.value.includes(key)
+                key.endsWith('_message') &&
+                typeof value === 'string' &&
+                value.trim() !== '' &&
+                !dismissedMessageKeys.value.includes(key)
             )
         })
         .map(([key, value]) => {

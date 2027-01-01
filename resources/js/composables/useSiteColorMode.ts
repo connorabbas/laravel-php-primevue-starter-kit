@@ -10,12 +10,7 @@ interface SiteColorModeOptions extends UseColorModeOptions {
 }
 
 export function useSiteColorMode(opts: SiteColorModeOptions = {}) {
-    const {
-        cookieKey = 'colorScheme',
-        cookieOpts: userOpts,
-        cookieColorMode,
-        ...rest
-    } = opts
+    const { cookieKey = 'colorScheme', cookieOpts: userOpts, cookieColorMode, ...rest } = opts
 
     // a maxAge in seconds (365 days)
     const defaultOpts: CookieSetOptions = {
@@ -27,9 +22,10 @@ export function useSiteColorMode(opts: SiteColorModeOptions = {}) {
     const finalCookieOpts = { ...defaultOpts, ...userOpts }
 
     const cookies = useCookies([cookieKey])
-    const initialValue: BasicColorSchema = typeof window === 'undefined'
-        ? (cookieColorMode ?? 'auto')
-        : (cookies.get(cookieKey) as BasicColorSchema) ?? 'auto'
+    const initialValue: BasicColorSchema =
+        typeof window === 'undefined'
+            ? (cookieColorMode ?? 'auto')
+            : ((cookies.get(cookieKey) as BasicColorSchema) ?? 'auto')
 
     const colorMode = useColorMode({ initialValue, ...rest })
 

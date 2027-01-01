@@ -35,11 +35,7 @@ router.on('flash', (event) => {
 router.on('httpException', (event) => {
     const responseBody = event.detail.response?.data as Partial<App.Data.ErrorToastResponseData> | undefined
 
-    if (
-        responseBody?.status
-        && responseBody?.errorSummary
-        && responseBody?.errorDetail
-    ) {
+    if (responseBody?.status && responseBody?.errorSummary && responseBody?.errorDetail) {
         event.preventDefault()
 
         toast.add({

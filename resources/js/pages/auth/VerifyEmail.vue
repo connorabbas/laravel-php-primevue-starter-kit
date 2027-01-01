@@ -26,9 +26,7 @@ const verificationLinkSent = computed(() => props.status === 'verification-link-
         description="Verify your email address to activate and secure your account."
     >
         <template #title>
-            <div class="text-center">
-                Verify email
-            </div>
+            <div class="text-center">Verify email</div>
         </template>
 
         <template #subtitle>
@@ -46,8 +44,7 @@ const verificationLinkSent = computed(() => props.status === 'verification-link-
                 :closable="false"
                 class="shadow-sm"
             >
-                A new verification link has been sent to the email address you
-                provided during registration.
+                A new verification link has been sent to the email address you provided during registration.
             </Message>
         </template>
 

@@ -15,7 +15,7 @@ declare module 'vite/client' {
 }
 
 declare module '@inertiajs/core' {
-    interface PageProps extends InertiaPageProps, SharedPageProps { }
+    interface PageProps extends InertiaPageProps, SharedPageProps {}
     export interface InertiaConfig {
         errorValueType: string[]
         flashDataType: FlashProps

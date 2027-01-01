@@ -23,9 +23,7 @@ const submit = () => {
         description="Confirm your password to continue to this protected area of the application."
     >
         <template #title>
-            <div class="text-center">
-                Confirm your password
-            </div>
+            <div class="text-center">Confirm your password</div>
         </template>
 
         <template #subtitle>

@@ -8,14 +8,11 @@ import InputErrors from '@/components/InputErrors.vue'
 import { route } from '@/utils/route'
 
 defineProps<{
-    mustVerifyEmail: boolean,
-    status?: string,
+    mustVerifyEmail: boolean
+    status?: string
 }>()
 
-const breadcrumbs = [
-    { label: 'Dashboard', route: route('dashboard') },
-    { label: 'Profile settings' },
-]
+const breadcrumbs = [{ label: 'Dashboard', route: route('dashboard') }, { label: 'Profile settings' }]
 
 const deleteUserModalOpen = ref(false)
 
@@ -32,7 +29,7 @@ const sendEmailVerification = () => {
 
 const updateProfileInformation = () => {
     updateProfileForm.patch(route('profile.update'), {
-        preserveScroll: true
+        preserveScroll: true,
     })
 }
 </script>
@@ -49,12 +46,8 @@ const updateProfileInformation = () => {
                     pt:body:class="max-w-2xl space-y-3"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Profile information
-                    </template>
-                    <template #subtitle>
-                        Update your name and email address
-                    </template>
+                    <template #title> Profile information </template>
+                    <template #subtitle> Update your name and email address </template>
                     <template #content>
                         <form
                             class="space-y-6"
@@ -118,12 +111,8 @@ const updateProfileInformation = () => {
                     pt:body:class="max-w-2xl space-y-3"
                     pt:caption:class="space-y-1"
                 >
-                    <template #title>
-                        Delete account
-                    </template>
-                    <template #subtitle>
-                        Delete your account and all of its resources
-                    </template>
+                    <template #title> Delete account </template>
+                    <template #subtitle> Delete your account and all of its resources </template>
                     <template #content>
                         <DeleteUserModal v-model:visible="deleteUserModalOpen" />
                         <Message
@@ -132,12 +121,8 @@ const updateProfileInformation = () => {
                         >
                             <div class="flex flex-col gap-4">
                                 <div>
-                                    <div class="text-lg">
-                                        Warning
-                                    </div>
-                                    <div>
-                                        Please proceed with caution, this cannot be undone.
-                                    </div>
+                                    <div class="text-lg">Warning</div>
+                                    <div>Please proceed with caution, this cannot be undone.</div>
                                 </div>
                                 <div>
                                     <Button

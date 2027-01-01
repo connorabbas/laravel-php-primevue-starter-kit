@@ -7,11 +7,11 @@ import InputText from 'primevue/inputtext'
 import { route } from '@/utils/route'
 
 const props = defineProps<{
-    canResetPassword: boolean,
-    status?: string,
+    canResetPassword: boolean
+    status?: string
 }>()
 
-type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement };
+type InputTextType = InstanceType<typeof InputText> & { $el: HTMLElement }
 const emailInput = useTemplateRef<InputTextType>('email-input')
 
 const loginForm = useForm({
@@ -52,15 +52,11 @@ onMounted(() => {
         </template>
 
         <template #title>
-            <div class="text-center">
-                Log in to your account
-            </div>
+            <div class="text-center">Log in to your account</div>
         </template>
 
         <template #subtitle>
-            <div class="text-center">
-                Enter your email and password below to log in
-            </div>
+            <div class="text-center">Enter your email and password below to log in</div>
         </template>
 
         <form

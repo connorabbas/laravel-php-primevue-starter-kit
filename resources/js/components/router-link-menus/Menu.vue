@@ -6,16 +6,16 @@ import type { MenuItem } from '@/types'
 import { ptViewMerge } from '@/utils'
 
 interface ExtendedMenuProps extends Omit<MenuProps, 'model'> {
-    model?: MenuItem[] | undefined;
+    model?: MenuItem[] | undefined
 }
 const componentProps = defineProps<ExtendedMenuProps>()
 
-type MenuType = InstanceType<typeof Menu>;
+type MenuType = InstanceType<typeof Menu>
 const childRef = useTemplateRef<MenuType>('child-ref')
 
 defineExpose({
     $el: childRef,
-    toggle: (event: Event) => childRef.value?.toggle(event)
+    toggle: (event: Event) => childRef.value?.toggle(event),
 })
 </script>
 

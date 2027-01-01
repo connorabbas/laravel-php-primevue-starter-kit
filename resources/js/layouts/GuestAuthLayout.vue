@@ -5,12 +5,15 @@ import ApplicationLogo from '@/components/ApplicationLogo.vue'
 import Container from '@/components/Container.vue'
 import FlashMessages from '@/components/FlashMessages.vue'
 
-const props = withDefaults(defineProps<{
-    title: string,
-    description?: string,
-}>(), {
-    description: 'Access authentication and account recovery pages for this Laravel and PrimeVue starter kit.',
-})
+const props = withDefaults(
+    defineProps<{
+        title: string
+        description?: string
+    }>(),
+    {
+        description: 'Access authentication and account recovery pages for this Laravel and PrimeVue starter kit.',
+    },
+)
 </script>
 
 <template>

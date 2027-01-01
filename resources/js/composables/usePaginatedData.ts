@@ -4,7 +4,12 @@ import type { Page, PageProps } from '@inertiajs/core'
 import { FilterMatchMode } from '@primevue/core/api'
 import { PageState, DataTablePageEvent } from 'primevue'
 import debounce from 'lodash-es/debounce'
-import type { SharedPageProps, PrimeVueDataFilters, InertiaRouterFetchCallbacks, PaginatedDataVisitPayload } from '@/types'
+import type {
+    SharedPageProps,
+    PrimeVueDataFilters,
+    InertiaRouterFetchCallbacks,
+    PaginatedDataVisitPayload,
+} from '@/types'
 
 interface QueryParams {
     filters?: PrimeVueDataFilters
@@ -22,9 +27,10 @@ interface SortState {
     field: string
     order: number
 }
-type InertiaPageProps = PageProps & Omit<SharedPageProps, 'queryParams'> & {
-    queryParams: QueryParams
-}
+type InertiaPageProps = PageProps &
+    Omit<SharedPageProps, 'queryParams'> & {
+        queryParams: QueryParams
+    }
 
 function formatDateForQuery(date: Date): string {
     const year = date.getFullYear()
@@ -54,7 +60,7 @@ function normalizeFiltersForQuery(filters: PrimeVueDataFilters): PrimeVueDataFil
                 ...filter,
                 value: normalizeFilterValueForQuery(filter.value),
             },
-        ])
+        ]),
     )
 }
 
@@ -84,7 +90,7 @@ function parseDateFromQuery(value: unknown): Date | null {
 export function usePaginatedData(
     propDataToFetch: string | string[],
     initialFilters: PrimeVueDataFilters = {},
-    initialRows: number = 20
+    initialRows: number = 20,
 ) {
     const page = usePage<InertiaPageProps>()
     const processing = ref<boolean>(false)
@@ -105,9 +111,7 @@ export function usePaginatedData(
     const filteredOrSorted = computed(() => {
         const paramsFilters = page.props.queryParams?.filters || {}
         const sortField = page.props.queryParams?.sortField || null
-        const isFiltering = Object.values(paramsFilters).some(
-            (filter) => filter.value !== null && filter.value !== ''
-        )
+        const isFiltering = Object.values(paramsFilters).some((filter) => filter.value !== null && filter.value !== '')
         const isSorting = sortField !== null && sortField !== ''
 
         return isFiltering || isSorting
@@ -235,12 +239,14 @@ export function usePaginatedData(
             if (!filter?.value || !filter?.matchMode) {
                 return
             }
-            if ([
-                FilterMatchMode.DATE_IS,
-                FilterMatchMode.DATE_IS_NOT,
-                FilterMatchMode.DATE_BEFORE,
-                FilterMatchMode.DATE_AFTER,
-            ].includes(filter.matchMode)) {
+            if (
+                [
+                    FilterMatchMode.DATE_IS,
+                    FilterMatchMode.DATE_IS_NOT,
+                    FilterMatchMode.DATE_BEFORE,
+                    FilterMatchMode.DATE_AFTER,
+                ].includes(filter.matchMode)
+            ) {
                 const parsedDate = parseDateFromQuery(filter.value)
 
                 if (parsedDate) {
@@ -254,16 +260,9 @@ export function usePaginatedData(
                         filter.value[index] = parsedDate
                     }
                 })
-            } else if (
-                typeof filter.value === 'string' &&
-                filter.value !== '' &&
-                !isNaN(Number(filter.value))
-            ) {
+            } else if (typeof filter.value === 'string' && filter.value !== '' && !isNaN(Number(filter.value))) {
                 filters.value[key].value = Number(filter.value)
-            } else if (
-                Array.isArray(filter.value) ||
-                filter.matchMode === FilterMatchMode.IN
-            ) {
+            } else if (Array.isArray(filter.value) || filter.matchMode === FilterMatchMode.IN) {
                 if (filter.value.length === 0) {
                     // empty arrays cause filtering issues, set to null instead
                     filters.value[key].value = null

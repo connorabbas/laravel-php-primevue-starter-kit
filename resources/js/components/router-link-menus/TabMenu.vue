@@ -8,12 +8,12 @@ import type { MenuItem } from '@/types'
 import { ptViewMerge } from '@/utils'
 
 interface ExtendedTabsProps extends Omit<TabsProps, 'value' | 'items'> {
-    items: MenuItem[];
+    items: MenuItem[]
 }
 const componentProps = defineProps<ExtendedTabsProps>()
 const activeRoute = computed(() => componentProps.items.find((item) => item.active)?.route ?? null)
 
-type TabsType = InstanceType<typeof Tabs>;
+type TabsType = InstanceType<typeof Tabs>
 const childRef = useTemplateRef<TabsType>('child-ref')
 defineExpose({ $el: childRef })
 </script>
@@ -36,10 +36,7 @@ defineExpose({ $el: childRef })
                 <Tab
                     v-if="item.route"
                     :value="item.route"
-                    :class="[
-                        'flex flex-row items-center gap-2 hover:text-color',
-                        item.class
-                    ]"
+                    :class="['flex flex-row items-center gap-2 hover:text-color', item.class]"
                     :style="item.style"
                     :aria-disabled="item.disabled === true"
                 >

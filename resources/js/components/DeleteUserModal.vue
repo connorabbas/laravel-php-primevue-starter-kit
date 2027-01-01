@@ -7,7 +7,7 @@ import { route } from '@/utils/route'
 
 const visible = defineModel<boolean>('visible', { default: false })
 
-type PasswordInputType = InstanceType<typeof Password> & { $el: HTMLElement };
+type PasswordInputType = InstanceType<typeof Password> & { $el: HTMLElement }
 const passwordInput = useTemplateRef<PasswordInputType>('password-input')
 
 const form = useForm({
@@ -41,9 +41,8 @@ const deleteUser = () => {
     >
         <div class="mb-6">
             <p class="m-0 text-muted-color">
-                Once your account is deleted, all of its resources and data
-                will be permanently deleted. Please enter your password to
-                confirm you would like to permanently delete your account.
+                Once your account is deleted, all of its resources and data will be permanently deleted. Please enter
+                your password to confirm you would like to permanently delete your account.
             </p>
         </div>
 
