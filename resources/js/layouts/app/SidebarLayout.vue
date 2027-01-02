@@ -79,6 +79,7 @@ const toggleSidebar = () => {
                         </div>
                         <div>
                             <Button
+                                aria-label="Open navigation menu"
                                 severity="secondary"
                                 text
                                 @click="mobileMenuOpen = true"
