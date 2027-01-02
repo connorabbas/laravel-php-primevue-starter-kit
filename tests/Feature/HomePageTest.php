@@ -7,10 +7,13 @@ use Inertia\Testing\AssertableInertia;
 pest()->use(RefreshDatabase::class);
 
 test('guests can visit the home page', function (): void {
-    $response = $this->get(route('index'));
+    $response = $this->get(route('index', ['search' => 'example']));
 
     $response->assertOk()
-        ->assertInertia(fn (AssertableInertia $page) => $page->component('Index')->where('auth.user', null));
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Index')
+            ->where('auth.user', null)
+            ->missing('queryParams'));
 });
 
 test('authenticated users can visit the home page', function (bool $verified): void {
