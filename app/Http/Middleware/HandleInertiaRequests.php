@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Data\UserData;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -50,7 +49,6 @@ class HandleInertiaRequests extends Middleware
                 'appName' => config('app.name'),
                 'timezone' => config('app.timezone'),
             ],
-            'queryParams' => Inertia::always($request->query()),
         ];
     }
 }

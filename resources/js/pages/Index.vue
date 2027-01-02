@@ -89,9 +89,9 @@ const featureCards = [
         icon: Server,
     },
     {
-        title: 'Server-driven data workflows',
+        title: 'Typed data contracts',
         description:
-            'Paginated data and data table composables make filtering, sorting, and server-driven search query flows much faster to ship.',
+            'Generate TypeScript declarations from Laravel Data classes so Vue pages can use the same data contracts as the backend.',
         icon: DatabaseZap,
     },
     {
