@@ -1,12 +1,29 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { usePage, useForm } from '@inertiajs/vue3'
-import { LayoutGrid, House, Info, Settings, LogOut, ExternalLink, FileSearch, FolderGit2 } from '@lucide/vue'
+import {
+    LayoutGrid,
+    House,
+    Info,
+    Settings,
+    LogOut,
+    ExternalLink,
+    FileSearch,
+    FolderGit2,
+    ListOrdered,
+    Table2,
+} from '@lucide/vue'
 import { MenuItem } from '@/types'
 import { route } from '@/utils/route'
 
 export function useAppLayout() {
     const page = usePage()
     const currentRoute = computed(() => page.props.currentRouteName)
+    const paginationExamples = [
+        { label: 'Basic DataTable', name: 'pagination.basic.table', icon: Table2 },
+        { label: 'Basic Paginator', name: 'pagination.basic.cards', icon: LayoutGrid },
+        { label: 'Advanced DataTable', name: 'pagination.table', icon: Table2 },
+        { label: 'Advanced Paginator', name: 'pagination.cards', icon: LayoutGrid },
+    ] as const
 
     // Menu items
     const menuItems = computed<MenuItem[]>(() => [
@@ -24,6 +41,23 @@ export function useAppLayout() {
             route: route('dashboard'),
             active: currentRoute.value == 'dashboard',
         },
+        ...(page.props.showPaginationExamples
+            ? [
+                  {
+                      key: 'pagination',
+                      label: 'Pagination',
+                      lucideIcon: ListOrdered,
+                      active: currentRoute.value?.startsWith('pagination.'),
+                      items: paginationExamples.map(({ label, name, icon }) => ({
+                          key: name,
+                          label,
+                          lucideIcon: icon,
+                          route: route(name),
+                          active: currentRoute.value === name,
+                      })),
+                  },
+              ]
+            : []),
         {
             key: 'resources',
             label: 'Resources',

@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'colorScheme' => fn () => $request->cookie('colorScheme', 'auto'),
             'currentRouteName' => fn () => $request->route()?->getName(),
+            'showPaginationExamples' => fn () => $user?->hasVerifiedEmail() === true && $user->can('viewPaginationExamples'),
             'auth' => [
                 'user' => $user ? UserData::from($user) : null,
             ],

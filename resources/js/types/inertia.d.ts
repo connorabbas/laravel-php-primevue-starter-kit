@@ -12,6 +12,7 @@ export interface ConfigProps {
 export type SharedPageProps = {
     colorScheme: 'auto' | 'light' | 'dark'
     currentRouteName: string | null
+    showPaginationExamples: boolean
     auth: AuthProps
     config: ConfigProps
 }
