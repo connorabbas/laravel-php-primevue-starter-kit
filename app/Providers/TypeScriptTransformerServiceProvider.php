@@ -9,6 +9,7 @@ use Spatie\LaravelTypeScriptTransformer\RouteFilters\NamedRouteFilter;
 use Spatie\LaravelTypeScriptTransformer\TransformedProviders\LaravelRouteTransformedProvider;
 use Spatie\LaravelTypeScriptTransformer\TypeScriptTransformerApplicationServiceProvider as BaseTypeScriptTransformerServiceProvider;
 use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
+use Spatie\TypeScriptTransformer\Transformers\EnumTransformer;
 use Spatie\TypeScriptTransformer\Writers\GlobalNamespaceWriter;
 
 class TypeScriptTransformerServiceProvider extends BaseTypeScriptTransformerServiceProvider
@@ -17,6 +18,7 @@ class TypeScriptTransformerServiceProvider extends BaseTypeScriptTransformerServ
     {
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension())
+            ->transformer(EnumTransformer::class)
             ->transformDirectories(app_path('Data'))
             ->outputDirectory(resource_path('js/types'))
             ->writer(new GlobalNamespaceWriter('generated.d.ts'))
@@ -27,5 +29,11 @@ class TypeScriptTransformerServiceProvider extends BaseTypeScriptTransformerServ
             ))
             ->replaceType(Carbon::class, 'string')
             ->replaceType(CarbonImmutable::class, 'string');
+
+        $enumDirectory = app_path('Enums');
+
+        if (is_dir($enumDirectory)) {
+            $config->transformDirectories($enumDirectory);
+        }
     }
 }

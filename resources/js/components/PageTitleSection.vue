@@ -12,10 +12,11 @@
                     <slot name="subTitle" />
                 </div>
             </div>
-            <div>
-                <div v-if="$slots.end">
-                    <slot name="end" />
-                </div>
+            <div
+                v-if="$slots.end"
+                class="ms-auto"
+            >
+                <slot name="end" />
             </div>
         </div>
     </section>
