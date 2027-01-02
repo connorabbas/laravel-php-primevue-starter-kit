@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Pagination\BasicPaginationCardsController;
+use App\Http\Controllers\Pagination\BasicPaginationTableController;
+use App\Http\Controllers\Pagination\PaginationCardsController;
+use App\Http\Controllers\Pagination\PaginationTableController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
@@ -20,6 +24,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');
     })->middleware('verified')->name('dashboard');
+
+    Route::prefix('pagination')->name('pagination.')->middleware(['verified', 'can:viewPaginationExamples'])->group(function (): void {
+        Route::get('basic/table', BasicPaginationTableController::class)->name('basic.table');
+        Route::get('basic/cards', BasicPaginationCardsController::class)->name('basic.cards');
+        Route::get('table', PaginationTableController::class)->name('table');
+        Route::get('cards', PaginationCardsController::class)->name('cards');
+    });
 
     Route::redirect('/settings', '/settings/profile')->name('settings');
 
