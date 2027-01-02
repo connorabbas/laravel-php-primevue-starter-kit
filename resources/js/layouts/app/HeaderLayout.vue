@@ -95,6 +95,7 @@ const { currentRoute, mobileMenuOpen, menuItems, expandedKeys, userMenuItems } =
                             <!-- Mobile Menu Toggle -->
                             <div class="flex lg:hidden">
                                 <Button
+                                    aria-label="Open navigation menu"
                                     severity="secondary"
                                     class="p-1!"
                                     text
